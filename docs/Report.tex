@@ -1,0 +1,126 @@
+\documentclass[10pt, a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{newtxtext, newtxmath}
+\usepackage{titlesec}
+\usepackage{hyperref}
+
+\geometry{
+    left=2cm,
+    right=2cm,
+    top=2.5cm,
+    bottom=2.5cm
+}
+
+\titleformat{\section}{\large\bfseries\uppercase}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+
+\begin{document}
+
+\begin{titlepage}
+    \begin{tikzpicture}[remember picture, overlay]
+        \draw[line width=1pt] 
+            ([xshift=1.5cm, yshift=-1.5cm]current page.north west) 
+            rectangle 
+            ([xshift=-1.5cm, yshift=1.5cm]current page.south east);
+    \end{tikzpicture}
+
+    \centering
+    \vspace*{1cm}
+
+    {\large VIET NAM NATIONAL UNIVERSITY HO CHI MINH CITY \par}
+    \vspace{0.4cm}
+    {\large UNIVERSITY OF SCIENCE \par}
+    \vspace{0.4cm}
+    {\large FACULTY OF INFORMATION TECHNOLOGY \par}
+
+    \vspace{2.5cm}
+
+    \includegraphics[width=0.25\textwidth]{Logo.png} \par
+
+    \vspace{2.5cm}
+
+    {\LARGE \bfseries MACHINE LEARNING PROJECT REPORT \par}
+    \vspace{0.8cm}
+    {\Large \bfseries Course: Machine Learning\par}
+
+    \vspace{3cm}
+
+    \begin{minipage}[t]{0.55\textwidth}
+        \begin{flushleft}
+            \large
+            Students:\\[0.3cm]
+            Huynh Gia Khang (24127179)\\
+            Truong Tan Dung (24127026)\\
+            Le Pham Minh Thu (24127549)\\
+            Nguyen Tien Cuong\\
+            Pham Tran Anh Quan
+        \end{flushleft}
+    \end{minipage}%
+    \begin{minipage}[t]{0.4\textwidth}
+        \begin{flushright}
+            \large
+            Supervisors:\\[0.3cm]
+            Mr. Nguyen Thanh Tinh
+        \end{flushright}
+    \end{minipage}
+
+    \vfill
+
+    {\large Ho Chi Minh City, December 2026 \par}
+    \vspace*{0.5cm}
+\end{titlepage}
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{Isolation Forest Paper Overview and Analysis}
+
+\subsection{Anomaly detection problem and its application}
+
+\subsection{Related work}
+
+\subsection{Main contributions}
+
+\subsection{Proposed solution}
+
+\subsection{Original experimental results}
+
+\subsection{Connections to machine learning concepts}
+
+\subsection{Evaluations}
+
+\subsubsection{Strengths}
+
+\subsubsection{Weaknesses}
+
+\subsubsection{Plausible improvements}
+
+\subsubsection{Practicality of Isolation Forest}
+
+\section{Experiments}
+
+\subsection{Reproduction setup}
+
+\subsubsection{Scope and scale}
+
+\subsubsection{Datasets and environment configuration}
+
+\subsubsection{Changes from original paper setup} % có thay đổi gì ở phần thực nghiệm so với bài báo gốc thì ghi vào đây
+
+\subsection{Source code and technical analysis}
+
+\subsection{Results and comparative analysis}
+
+\subsection{Bonus experiments}
+
+% Thiết kế và chạy thí nghiệm thể hiện hạn chế của iForest nêu ở mục Weaknesses
+% Đánh giá iForest trên bộ dữ liệu ngoài các bộ dữ liệu ở Datasets and environment configuration
+% Triển khai cải tiến ở mục Plausible improvements
+
+\end{document}
