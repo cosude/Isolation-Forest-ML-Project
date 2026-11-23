@@ -1,0 +1,205 @@
+Liu, Ting and Zhou\footnote{F. T. Liu, K. M. Ting, and Z.-H. Zhou. Isolation Forest. In \emph{Proceedings of the 8th IEEE International Conference on Data Mining (ICDM)}, pages 413--422, 2008.} evaluate iForest with four experiments in Section~5 of the paper. This subsection summarizes the objective of each experiment, the datasets, the evaluation metrics, the compared methods, the evaluation protocol, and the main results reported by the authors.
+
+\subsubsection{Experimental objectives}
+
+Table~\ref{tab:oer-objectives} lists the four experiments. Experiment~5.1 is the main comparison of the paper; the other three examine individual properties of iForest.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Experiments in Section~5 of the paper.}
+\label{tab:oer-objectives}
+\begin{tabular}{c p{8.6cm} p{5.4cm}}
+\hline
+Section & Objective & Datasets \\
+\hline
+5.1 & Compare the accuracy and running time of iForest with ORCA, LOF and Random Forests (RF) & All 12 datasets \\
+5.2 & Study the effect of the sub-sampling size $\psi$ on AUC and running time & Http, ForestCover \\
+5.3 & Evaluate iForest on data with many irrelevant attributes & Mammography and Annthyroid with 506 added noise attributes \\
+5.4 & Evaluate iForest when the training set contains only normal instances & Http, ForestCover \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Datasets}
+
+The paper uses eleven real datasets and one synthetic dataset. Each dataset has ground-truth labels that identify the anomalies, and each had been used in earlier work on anomaly detection.
+
+\begin{itemize}
+    \item Http and Smtp are the two largest subsets of the KDD Cup 1999 network intrusion data, prepared as in Yamanishi et al.\footnote{K. Yamanishi, J. Takeuchi, G. Williams, and P. Milne. On-line unsupervised outlier detection using finite mixtures with discounting learning algorithms. In \emph{Proceedings of the 6th ACM SIGKDD}, pages 320--324, 2000.}
+    \item Annthyroid, Arrhythmia, Breastw (Wisconsin Breast Cancer), ForestCover (Forest Cover Type), Ionosphere, Pima, Satellite and Shuttle come from the UCI Machine Learning Repository.\footnote{A. Asuncion and D. Newman. UCI machine learning repository, 2007.}
+    \item Mammography was provided by Aleksandar Lazarevic.
+    \item Mulcross is produced by the data generator of Rocke and Woodruff,\footnote{D. M. Rocke and D. L. Woodruff. Identification of outliers in multivariate data. \emph{Journal of the American Statistical Association}, 91(435):1047--1061, 1996.} which creates a multivariate normal distribution together with a chosen number of anomaly clusters. The authors use a contamination ratio of 10\%, a distance factor of 2 (the distance between the center of the normal cluster and the centers of the anomaly clusters) and two anomaly clusters.
+\end{itemize}
+
+Most of the real datasets are classification datasets: the authors designate one or several rare classes as anomalies and treat the remaining classes as normal. Table~\ref{tab:oer-datasets} lists the datasets in decreasing order of size, where $n$ is the number of instances and $d$ the number of attributes. Only continuous attributes are kept; all nominal and binary attributes are removed. Anomaly labels are assumed to be unavailable during training and are used only to compute AUC.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Datasets used in the paper (Table~2 of the paper).}
+\label{tab:oer-datasets}
+\begin{tabular}{l r r l}
+\hline
+Dataset & $n$ & $d$ & Anomaly class (proportion) \\
+\hline
+Http (KDD Cup 99) & 567,497 & 3 & attack (0.4\%) \\
+ForestCover & 286,048 & 10 & class 4 (0.9\%) against class 2 \\
+Mulcross & 262,144 & 4 & 2 clusters (10\%) \\
+Smtp (KDD Cup 99) & 95,156 & 3 & attack (0.03\%) \\
+Shuttle & 49,097 & 9 & classes 2, 3, 5, 6, 7 (7\%) \\
+Mammography & 11,183 & 6 & class 1 (2\%) \\
+Annthyroid & 6,832 & 6 & classes 1, 2 (7\%) \\
+Satellite & 6,435 & 36 & 3 smallest classes (32\%) \\
+Pima & 768 & 8 & positive (35\%) \\
+Breastw & 683 & 9 & malignant (35\%) \\
+Arrhythmia & 452 & 274 & classes 03, 04, 05, 07, 08, 09, 14, 15 (15\%) \\
+Ionosphere & 351 & 32 & bad (36\%) \\
+\hline
+\end{tabular}
+\end{table}
+
+The proportion of anomalies varies widely, from 0.03\% in Smtp to between 35\% and 36\% in Pima, Breastw and Ionosphere.
+
+\subsubsection{Evaluation metrics}
+
+All experiments report two metrics.
+
+\paragraph{AUC.} Each method assigns an anomaly score to every instance, and the instances are ranked by this score. AUC, the area under the ROC curve, equals the probability that a randomly chosen anomaly is ranked above a randomly chosen normal instance. An AUC of 1 means that every anomaly is ranked above every normal instance, while an AUC of 0.5 corresponds to a random ranking. AUC evaluates the whole ranking without a decision threshold and is not distorted by class imbalance. On Smtp, for example, a detector that labels every instance as normal reaches an accuracy of 99.97\% while detecting no anomaly at all.
+
+\paragraph{Processing time.} Processing time is the actual CPU time in seconds and covers both training and evaluation. For ORCA, the time of its pre-processing step ``dprep'' is excluded. All experiments run as single-threaded jobs on a 2.3\,GHz Linux cluster of the Victorian Partnership for Advanced Computing (VPAC).
+
+\subsubsection{Compared methods and settings}
+
+Table~\ref{tab:oer-methods} summarizes the methods and their settings in Experiment~5.1. ORCA was proposed by Bay and Schwabacher,\footnote{S. D. Bay and M. Schwabacher. Mining distance-based outliers in near linear time with randomization and a simple pruning rule. In \emph{Proceedings of the 9th ACM SIGKDD}, pages 29--38, 2003.} LOF by Breunig et al.,\footnote{M. M. Breunig, H.-P. Kriegel, R. T. Ng, and J. Sander. LOF: identifying density-based local outliers. \emph{ACM SIGMOD Record}, 29(2):93--104, 2000.} and the use of RF without labels follows Shi and Horvath.\footnote{T. Shi and S. Horvath. Unsupervised learning with random forest predictors. \emph{Journal of Computational and Graphical Statistics}, 15(1):118--138, 2006.}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Methods compared in Experiment~5.1.}
+\label{tab:oer-methods}
+\begin{tabular}{p{1.6cm} p{9.4cm} p{4.6cm}}
+\hline
+Method & Principle & Setting \\
+\hline
+iForest & Isolates instances with random partitions; instances isolated after few partitions are likely to be anomalies & $t = 100$ trees, $\psi = 256$, height limit $\lceil \log_2 \psi \rceil = 8$ \\
+ORCA & Uses the distance to the $k$ nearest neighbors; randomization and a pruning rule reduce the $O(n^2)$ cost to near-linear time & $k = 5$, $N = n/8$ \\
+LOF & Compares the local density around an instance with the density around its neighbors & $k = 10$ \\
+RF & Trains a forest to separate the real data from synthetic data, then measures the proximity between instances (how often two instances fall into the same leaf); instances with low proximity to all others are anomalies & $t = 100$, other parameters at their default values \\
+\hline
+\end{tabular}
+\end{table}
+
+The parameter $N$ of ORCA is the number of anomalies it reports. A smaller $N$ lets ORCA prune more and run faster, but AUC requires a score for every instance, so $N$ cannot be too small. With the default setting of ORCA ($k = 5$, $N = 30$), every dataset with more than 1000 instances gives an AUC close to 0.5; the authors therefore set $N = n/8$.
+
+RF is a supervised learner. To apply it without labels, the authors follow the procedure of Shi and Horvath: a synthetic class is generated by sampling uniformly between the minimum and the maximum of every attribute, and the forest is trained to separate the real data from this synthetic class.
+
+\subsubsection{Evaluation protocol}
+
+\paragraph{Experiment 5.1.} The four methods are run on all twelve datasets, and AUC and processing time are recorded. LOF and RF have no results on the large datasets: LOF does not finish in reasonable time, and RF needs memory of order $(2n)^2$ for its proximity matrix. The authors also run ORCA with $k = 150$ on Http and Mulcross, and plot the AUC of iForest against the number of trees $t$ on Arrhythmia and Satellite (Figure~5 of the paper).
+
+\paragraph{Experiment 5.2.} On Http and ForestCover, $\psi$ takes the powers of two from 2 to 32768, and AUC and processing time are recorded for each value.
+
+\paragraph{Experiment 5.3.} Mammography and Annthyroid are extended with 506 noise attributes drawn uniformly from $[0, 1]$, giving 512 attributes in total. Before each tree is built, the attributes are ranked on the sub-sample by kurtosis, a statistic that measures how peaked a univariate distribution is and that is sensitive to the presence of anomalies. Each tree is then built on the subspace formed by the top-ranked attributes. The subspace size is varied to observe its effect on AUC and processing time, and ORCA is run on the same data for comparison.
+
+\paragraph{Experiment 5.4.} Http and ForestCover are randomly split into a training part and an evaluation part, so that AUC is computed on data not used for training. Two cases are compared: training with both normal instances and anomalies, and training after all anomalies have been removed. The procedure is repeated ten times and the average AUC is reported.
+
+\subsubsection{Main results}
+
+\paragraph{Comparison with ORCA, LOF and RF.} Tables~\ref{tab:oer-auc} and~\ref{tab:oer-time} report the AUC and the processing time of the four methods.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{AUC of the compared methods (Table~3 of the paper). NA: no result.}
+\label{tab:oer-auc}
+\begin{tabular}{l r r r r}
+\hline
+Dataset & iForest & ORCA & LOF & RF \\
+\hline
+Http & 1.00 & 0.36 & NA & NA \\
+ForestCover & 0.88 & 0.83 & NA & NA \\
+Mulcross & 0.97 & 0.33 & NA & NA \\
+Smtp & 0.88 & 0.80 & NA & NA \\
+Shuttle & 1.00 & 0.60 & 0.55 & NA \\
+Mammography & 0.86 & 0.77 & 0.67 & NA \\
+Annthyroid & 0.82 & 0.68 & 0.72 & NA \\
+Satellite & 0.71 & 0.65 & 0.52 & NA \\
+Pima & 0.67 & 0.71 & 0.49 & 0.65 \\
+Breastw & 0.99 & 0.98 & 0.37 & 0.97 \\
+Arrhythmia & 0.80 & 0.78 & 0.73 & 0.60 \\
+Ionosphere & 0.85 & 0.92 & 0.89 & 0.85 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Processing time in seconds (Table~3 of the paper). NA: no result. The last column is the ratio between the time of ORCA and the total time of iForest, computed from the values reported in the paper.}
+\label{tab:oer-time}
+\begin{tabular}{l r r r r r r r}
+\hline
+ & \multicolumn{3}{c}{iForest} & & & & \\
+Dataset & Train & Eval. & Total & ORCA & LOF & RF & ORCA / iForest \\
+\hline
+Http & 0.25 & 15.33 & 15.58 & 9487.47 & NA & NA & 609 \\
+ForestCover & 0.76 & 15.57 & 16.33 & 6995.17 & NA & NA & 428 \\
+Mulcross & 0.26 & 12.26 & 12.52 & 2512.20 & NA & NA & 201 \\
+Smtp & 0.14 & 2.58 & 2.72 & 267.45 & NA & NA & 98 \\
+Shuttle & 0.30 & 2.83 & 3.13 & 156.66 & 7489.74 & NA & 50 \\
+Mammography & 0.16 & 0.50 & 0.66 & 4.49 & 14647.00 & NA & 6.8 \\
+Annthyroid & 0.15 & 0.36 & 0.51 & 2.32 & 72.02 & NA & 4.5 \\
+Satellite & 0.46 & 1.17 & 1.63 & 8.51 & 217.39 & NA & 5.2 \\
+Pima & 0.17 & 0.11 & 0.28 & 0.06 & 1.14 & 4.98 & 0.21 \\
+Breastw & 0.17 & 0.11 & 0.28 & 0.04 & 1.77 & 3.10 & 0.14 \\
+Arrhythmia & 2.12 & 0.86 & 2.98 & 0.49 & 6.35 & 2.32 & 0.16 \\
+Ionosphere & 0.33 & 0.15 & 0.48 & 0.04 & 0.64 & 0.83 & 0.08 \\
+\hline
+\end{tabular}
+\end{table}
+
+iForest obtains the highest AUC on 10 of the 12 datasets. ORCA is better only on two small datasets, Pima (0.71 against 0.67) and Ionosphere (0.92 against 0.85). On all eight datasets with more than 1000 instances, iForest is both more accurate and faster than ORCA. Against LOF, iForest has a higher AUC on 7 of the 8 datasets where LOF has a result; LOF is better only on Ionosphere (0.89 against 0.85). The paper states that iForest outperforms RF on all four datasets where RF has a result, although Table~\ref{tab:oer-auc} shows the same AUC for both methods on Ionosphere (0.85).
+
+The largest AUC gaps occur on Http (1.00 against 0.36 for ORCA) and Mulcross (0.97 against 0.33). According to the authors, the anomalies in these two datasets form large clusters whose density is equal to or higher than that of the normal instances. This is the masking effect: the anomalies are numerous enough to conceal one another. Methods based on the $k$ nearest neighbors, such as ORCA, can only detect anomaly clusters that are sparse and contain fewer than $k$ instances. Raising $k$ to 150 leaves the result almost unchanged, and larger values of $k$ make the running time impractical on large data.
+
+In processing time, ORCA is between about 4.5 times (Annthyroid) and about 609 times (Http) slower than iForest on the datasets with more than 1000 instances, and the gap grows with the data size, even though ORCA reports only $n/8$ anomalies while iForest scores all $n$ instances. On the four datasets with fewer than 1000 instances, ORCA is faster than iForest. LOF is slower than iForest on all eight datasets where it has a result, and on Mammography it is more than 20,000 times slower (14647 seconds against 0.66 seconds). The paper states that iForest is faster than RF on every dataset, although on Arrhythmia RF takes 2.32 seconds and iForest 2.98 seconds.
+
+Most of the time of iForest is spent in evaluation. On Http, building the 100 trees takes 0.25 seconds while scoring the data takes 15.33 seconds, because each tree is built from only $\psi = 256$ instances, regardless of the size of the original data.
+
+Figure~5 of the paper shows that the AUC of iForest on Arrhythmia and Satellite stabilizes at a small number of trees. Since a larger $t$ increases the running time, the authors suggest that $t$ can be reduced for a given dataset to shorten the processing time.
+
+\paragraph{Effect of the sub-sampling size.} AUC rises quickly and stabilizes while $\psi$ is still small. It is close to optimal at $\psi = 128$ for Http and $\psi = 512$ for ForestCover, which correspond to about 0.045\% and 0.18\% of the original data. Beyond these values, AUC varies only by $\pm 0.0014$ (Http) and $\pm 0.023$ (ForestCover), and the processing time increases only slightly as $\psi$ grows from 4 to 8192. In Section~6, the authors add a measurement on Http: with $\psi = 256$ and $t = 100$, evaluating 283,748 instances takes 7.6 seconds in total, and increasing $\psi$ 64 times to 16384 raises the time only 1.6 times, to 11.9 seconds.
+
+\paragraph{High-dimensional data.} With 506 added noise attributes, iForest combined with kurtosis-based attribute selection runs in under 30 seconds for every subspace size. AUC is highest when the subspace size equals the number of original attributes (six for both datasets), where it is close to the AUC of ORCA on the original data without noise. iForest trained on the original data still achieves a slightly higher AUC. ORCA applied to the 512-attribute data reaches an AUC of only about 0.5 and takes more than 100 seconds.
+
+\paragraph{Training with normal instances only.} Table~\ref{tab:oer-normal} reports the average AUC over ten random splits. Removing the anomalies from the training set lowers AUC only slightly, and a larger $\psi$ brings AUC back to its original level.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Average AUC over ten random splits when anomalies are removed from the training set.}
+\label{tab:oer-normal}
+\begin{tabular}{l r r r}
+\hline
+ & With anomalies & Without anomalies & Without anomalies, \\
+Dataset & ($\psi = 256$) & ($\psi = 256$) & larger $\psi$ \\
+\hline
+Http & 0.9997 & 0.9919 & 0.9997 ($\psi = 8192$) \\
+ForestCover & 0.8817 & 0.8802 & 0.884 ($\psi = 512$) \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Experimental details not reported in the paper}
+
+The paper leaves several experimental details unspecified. These details are possible sources of difference between reproduced and original results.
+
+\begin{itemize}
+    \item The paper does not state whether the results of Experiments 5.1, 5.2 and 5.3 come from a single run or are averaged over several runs, although iForest is randomized. Only Experiment 5.4 states that the procedure is repeated ten times.
+    \item Apart from Experiment 5.4, the paper does not state whether the models are built and evaluated on the same data or on separate parts. Since the task is unsupervised, the authors may have used the same data for both.
+    \item Apart from the removal of nominal and binary attributes, no pre-processing step, such as normalization, is described. A linear rescaling of an attribute does not change the result of iForest, because split values are drawn uniformly between the minimum and the maximum of that attribute. Such a rescaling does change the distances between instances, and therefore directly affects ORCA and LOF.
+    \item The paper does not describe how the exact number of instances in each dataset was obtained, for example the 567,497 connections of Http; publicly available versions of the datasets may contain a different number of instances.
+    \item The size of the synthetic data used for RF is not reported.
+    \item Processing time was measured on hardware from 2008, so absolute times cannot be compared directly with measurements on current hardware; the ratio of processing times between methods is a more suitable basis for comparison.
+\end{itemize}
