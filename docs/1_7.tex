@@ -1,0 +1,88 @@
+% !TEX root = Report.tex
+% ============================================================
+% 1.7 Evaluations
+% (content only -- the \subsection{Evaluations} heading lives in Report.tex)
+% ============================================================
+
+\subsubsection{Strengths}
+
+\begin{enumerate}
+    \item \textbf{Explicit Anomaly Isolation without Distance or Density Computation, Yielding Linear Time Complexity and Minimal Memory Overhead:}
+    \begin{itemize}
+        \item \textbf{Technical Mechanism:} Rather than constructing a profile of normal instances via pairwise distances or local density estimation (as in ORCA or LOF), Isolation Forest (iForest) directly exploits two quantitative properties of anomalies---that they are \emph{``few and different''}---to isolate them near the root of randomized binary trees (\texttt{iTrees})~\cite{liu2008isolation,liu2012isolation,hariri2019extended}. Each instance's expected path length $E(h(x))$ across the forest is normalized against the average unsuccessful search path length $c(n)$ in a Binary Search Tree to yield a bounded anomaly score $s(x, n) = 2^{-E(h(x))/c(n)}$ (Section~2, Equations~1--2)~\cite{liu2008isolation}. Eliminating distance and density calculations drastically reduces both runtime and memory consumption~\cite{liu2012isolation,chabchoub2022indepth,bandaragoda2018isolation}.
+        \item \textbf{Empirical Evidence:}
+        \begin{itemize}
+            \item Training time complexity is $O(t\psi \log \psi)$ and evaluation complexity is $O(nt \log \psi)$; with the default sub-sample size $\psi = 256$, each \texttt{iTree} contains at most $511$ nodes, bounding the total working model size below $511tb$ bytes (Sections~4.1, 4.2, and~6)~\cite{liu2008isolation,bandaragoda2018isolation}.
+            \item On the largest benchmark dataset, \texttt{Http (KDDCUP99)} ($n = 567{,}497$; Table~3, Section~5.1), iForest achieves \textbf{AUC = 1.00} in \textbf{15.58~s} (0.25~s training, 15.33~s evaluation)---approximately \textbf{609$\times$ faster} than ORCA (9,487.47~s, AUC = 0.36)---whereas LOF fails to terminate within reasonable time and unsupervised Random Forests exhaust memory due to their $(2n)^2$ proximity matrix requirement~\cite{liu2008isolation}.
+            \item On \texttt{ForestCover} ($n = 286{,}048$), iForest attains \textbf{AUC = 0.88} in \textbf{16.33~s} compared with ORCA (\textbf{AUC = 0.83} in \textbf{6,995.17~s})~\cite{liu2008isolation}. Moreover, scaling $\psi$ by $64\times$ (from $256$ to $16{,}384$ on \texttt{Http}) increases total runtime by only $1.6\times$ (from 7.6~s to 11.9~s), confirming a remarkably low computational constant (Section~6)~\cite{liu2008isolation}.
+        \end{itemize}
+    \end{itemize}
+
+    \item \textbf{Partial Model Construction and Small Sub-Sampling Mitigating Swamping and Masking Effects:}
+    \begin{itemize}
+        \item \textbf{Technical Mechanism:} Because anomalies are isolated near the root while isolating all normal points is unnecessary, iForest truncates tree growth at the approximate average tree height $l = \lceil \log_2 \psi \rceil$ and trains each tree on a small sub-sample without replacement (defaults: $\psi = 256$, $t = 100$; Algorithms~1--2, Section~4.1)~\cite{liu2008isolation,liu2012isolation}. Small sub-sampling clears interfering normal points surrounding anomalies (reducing \emph{swamping}) and shrinks dense anomaly clusters so individual anomalies become separable (reducing \emph{masking})~\cite{liu2008isolation,liu2012isolation}.
+        \item \textbf{Empirical Evidence:}
+        \begin{itemize}
+            \item On the synthetic \texttt{Mulcross} dataset ($4{,}096$ instances; Figure~4, Section~3), training iForest on the \textbf{full dataset} yields only \textbf{AUC = 0.67}, whereas sub-sampling at $\psi = 128$ elevates performance to \textbf{AUC = 0.91}~\cite{liu2008isolation}. On the full-scale \texttt{Mulcross} benchmark ($n = 262{,}144$; Table~3), iForest achieves \textbf{AUC = 0.97}, substantially outperforming ORCA (\textbf{AUC = 0.33}), which degrades under dense clustered anomalies~\cite{liu2008isolation}.
+            \item Sensitivity analyses (Section~5.2, Figures~5--6) demonstrate that AUC converges near-optimally at $\psi = 128$ for \texttt{Http} (0.045\% of the dataset) and $\psi = 512$ for \texttt{ForestCover} (0.18\%), with path lengths stabilizing well before $t = 100$ trees~\cite{liu2008isolation,yepmo2024leveraging}.
+        \end{itemize}
+    \end{itemize}
+
+    \item \textbf{Robustness under Normal-Only (Semi-Supervised) Training Regimes:}
+    \begin{itemize}
+        \item \textbf{Empirical Evidence:} In Section~5.4, when anomalies are entirely excluded from the training set, iForest exhibits only minimal AUC degradation---from $0.9997$ to $0.9919$ on \texttt{Http} and from $0.8817$ to $0.8802$ on \texttt{ForestCover}---and fully recovers detection accuracy (reaching $0.9997$ on \texttt{Http} at $\psi = 8{,}192$ and $0.884$ on \texttt{ForestCover} at $\psi = 512$) by moderately increasing the sub-sample size~\cite{liu2008isolation,liu2012isolation}.
+    \end{itemize}
+\end{enumerate}
+
+\subsubsection{Weaknesses}
+
+\begin{enumerate}
+    \item \textbf{Limitation 1 --- Axis-Parallel Splitting Bias, Score-Map Artifacts (``Ghost Clusters''), and Failure on Non-Linearly Separable Anomalies:}
+    \begin{itemize}
+        \item \textbf{Problem Statement and Implicit Assumption:} At each internal node (Algorithm~2), an \texttt{iTree} selects a single attribute $q$ uniformly at random and partitions along a threshold $p$, producing strictly axis-aligned hyperplanes~\cite{liu2008isolation}. This implicitly assumes that anomalies are separable along individual coordinate axes. Subsequent analyses demonstrate that axis-parallel partitioning induces artificial low-score bands (``artifacts'' or \emph{axis-aligned ghost clusters}) along coordinate extensions of normal clusters, causing severe false negatives when anomalies lie within these regions~\cite{hariri2019extended,xu2023deep,monemizadeh2025rotated}. Furthermore, linear axis-aligned cuts fail to isolate hard anomalies embedded in non-linear structures (e.g., anomalies inside a ring-shaped normal distribution)~\cite{xu2023deep}.
+        \item \textbf{Experimental Verification Design:} Construct two 2D synthetic benchmarks: (i) two isotropic Gaussian normal clusters centered at $(-a, -a)$ and $(a, a)$ with anomalies placed at the off-diagonal intersections $(-a, a)$ and $(a, -a)$; and (ii) a ring-shaped normal distribution with anomalies positioned at the origin $(0, 0)$. Fit standard iForest ($t = 100$, $\psi = 256$), visualize the resulting anomaly-score heatmaps $s(x)$, and quantify \textbf{AUC-ROC}, \textbf{AUC-PR}, and score variance along constant-density level sets to verify artifact formation and false-negative rates~\cite{hariri2019extended,xu2023deep}.
+    \end{itemize}
+
+    \item \textbf{Limitation 2 --- Insensitivity to Local Anomalies in Multi-Density Data, Asymptotic Masking of Dense Clusters, High-Contamination Degradation, and Exclusion of Categorical Features:}
+    \begin{itemize}
+        \item \textbf{Problem Statement and Implicit Assumption:}
+        \begin{itemize}
+            \item Because iForest computes a global path-length score, it is insensitive to local density variations~\cite{bandaragoda2018isolation,liu2024layered}. In datasets containing both high-density and low-density normal clusters, local anomalies situated near a dense cluster can exhibit path lengths comparable to normal points in a sparse cluster and consequently go undetected~\cite{chabchoub2022indepth,bandaragoda2018isolation,liu2024layered}. Theoretically, Pelletier~\cite{pelletier2024statistical} proves that in the large-sample limit iForest acts as a distribution-support detector and asymptotically fails to detect dense clustered anomalies (masking).
+            \item Empirically, on smaller benchmarks with high anomaly contamination (35--36\%) in Table~3 of the original paper, iForest underperforms distance- and density-based baselines---specifically on \texttt{Pima} (AUC = 0.67 vs.\ ORCA 0.71) and \texttt{Ionosphere} (AUC = 0.85 vs.\ ORCA 0.92 and LOF 0.89)~\cite{liu2008isolation}.
+            \item Additionally, Section~5 explicitly discards all nominal and binary attributes because uniform threshold sampling $p \in [\min(q), \max(q)]$ is defined exclusively for continuous-valued features~\cite{liu2008isolation}.
+        \end{itemize}
+        \item \textbf{Experimental Verification Design:} Generate a 2D multi-density synthetic dataset containing a dense Gaussian cluster $A$ ($\sigma_1 = 0.5$) and a sparse Gaussian cluster $B$ ($\sigma_2 = 5.0$), injecting local anomalies at distance $1.5\sigma_1$ from cluster $A$'s boundary. Systematically vary the density ratio $\sigma_2 / \sigma_1 \in \{2, 5, 10\}$ and contamination ratio $\in \{1\%, 10\%, 35\%\}$, and compare \textbf{AUC-ROC} and \textbf{Recall@$k$} between iForest and LOF across all regimes.
+    \end{itemize}
+
+    \item \textbf{Limitation 3 --- Performance Degradation under High-Dimensional Irrelevant Noise and Univariate Feature-Selection Constraints:}
+    \begin{itemize}
+        \item \textbf{Problem Statement and Implicit Assumption:} Uniform random attribute selection in Algorithm~2 dilutes the probability of splitting on informative dimensions at a rate of $1/d$ when irrelevant noise attributes dominate ($d_{\text{noise}} \gg d_{\text{signal}}$), causing tree paths to hit the height limit $l$ before isolating anomalies~\cite{liu2008isolation,chabchoub2022indepth}. While Section~5.3 mitigates this by pre-filtering attributes with Kurtosis, Kurtosis is strictly univariate---implicitly assuming anomalies manifest as heavy-tailed marginals on individual features rather than multivariate correlations---and requires specifying the target subspace dimensionality in advance~\cite{liu2008isolation}.
+        \item \textbf{Experimental Verification Design:} Augment standard benchmarks (\texttt{Mammography}, \texttt{Satellite}) with $0$, $50$, $200$, and $500$ uniform random noise dimensions, and construct a multivariate correlated anomaly dataset where every individual feature follows $\mathcal{N}(0, 1)$ (identical univariate Kurtosis) while anomalous points violate the joint constraint $x_1 + x_2$. Compare \textbf{AUC-ROC} degradation across standard iForest and Kurtosis-filtered iForest as dimensionality increases.
+    \end{itemize}
+\end{enumerate}
+
+\subsubsection{Plausible improvements}
+
+\begin{enumerate}
+    \item \textbf{Addressing Limitation 1 (Axis-Parallel Splitting Bias and Non-Linear Separability):}
+    \begin{itemize}
+        \item \textbf{Improvement 1a --- Random-Slope Hyperplane Partitioning via Extended, Generalized, and Rotated Isolation Forests:} Replacing the axis-aligned split $x_q < p$ in Algorithm~2 with an oblique hyperplane $(\mathbf{x} - \mathbf{p}) \cdot \mathbf{n} \le 0$---where the normal vector $\mathbf{n} \sim \mathcal{N}(\mathbf{0}, I_d)$ is sampled randomly---eliminates coordinate-frame bias and score-map ghost clusters without degrading convergence rate or computational efficiency, as established by Extended Isolation Forest (EIF)~\cite{hariri2019extended}. Empirically, EIF yields substantial AUROC improvements over standard iForest on real-world benchmarks (\texttt{ForestCover}: $0.809 \to 0.924$; \texttt{Ionosphere}: $0.850 \to 0.913$; \texttt{Satellite}: $0.714 \to 0.778$)~\cite{hariri2019extended}. To further eliminate empty branches caused by EIF's intercept sampling, Generalized Isolation Forest (GIF) draws thresholds directly along the projected data range, achieving comparable accuracy with significantly faster execution~\cite{lesouple2021generalized}. Additionally, Rotated Isolation Forest (RIF) applies random orthogonal rotations via QR decomposition prior to tree construction to mitigate both axis-aligned ghost clusters in iForest and ghost inter-clusters in EIF~\cite{monemizadeh2025rotated}.
+        \item \textbf{Improvement 1b --- Non-Linear Partitioning via Random Deep Representation Ensembles (Deep Isolation Forest --- DIF):} Because hyperplane-based extensions remain fundamentally linear, they still struggle when anomalies are enclosed by non-linear manifolds (e.g., ring-shaped normal data)~\cite{xu2023deep}. DIF resolves this by mapping raw inputs through ensembles of casually initialized neural networks before applying random axis-parallel \texttt{iTree} cuts---effectively inducing flexible non-linear partitions in the original data space while preserving iForest's linear scalability across tabular, graph, and time-series benchmarks~\cite{xu2023deep}.
+    \end{itemize}
+
+    \item \textbf{Addressing Limitation 2 (Local Anomalies in Multi-Density Datasets):}
+    \begin{itemize}
+        \item \textbf{Multi-Level Subspace Partitioning and Local Isolation Mechanisms:} Rather than relying on a single global path-length scale, Layered Isolation Forest partitions the feature space into multi-level subspaces to evaluate anomaly degrees across distinct local density regimes, improving both local and global outlier detection while retaining iForest's computational efficiency~\cite{liu2024layered}. Alternatively, hypersphere-based local isolation (iNNE) adapts isolation region radii to local neighborhood density---constructing smaller hyperspheres in dense regions and larger ones in sparse regions---thereby resolving both local anomaly detection and axis-parallel masking~\cite{bandaragoda2018isolation}.
+    \end{itemize}
+\end{enumerate}
+
+\subsubsection{Practicality of Isolation Forest}
+
+\begin{itemize}
+    \item \textbf{Algorithmic Effectiveness:} Isolation Forest represents a paradigm shift in unsupervised anomaly detection---moving from \emph{normal-behavior profiling} to \emph{direct anomaly isolation}~\cite{hariri2019extended,cao2025survey}. Its primary strength lies in an exceptional trade-off among detection accuracy, linear execution speed, and minimal memory footprint, combined with strong insensitivity to its two hyperparameters ($t$, $\psi$) and embarrassingly parallel tree construction~\cite{hariri2019extended,cao2025survey,yepmo2024leveraging}.
+    \item \textbf{Practicality in Production Systems:}
+    \begin{itemize}
+        \item \textbf{Ideal Industrial Baseline for Large-Scale Tabular Data:} Owing to its linear scalability, constant-bounded memory, and ability to train without anomaly labels, iForest serves as a highly reliable first-line baseline for high-volume, low-latency tabular applications such as financial fraud detection, network intrusion monitoring, and industrial IoT predictive maintenance~\cite{hariri2019extended,cao2025survey,arcudi2025fubif}.
+        \item \textbf{Key Production Caveats:} Deploying vanilla iForest in complex operational environments requires three practical considerations: (i) upgrading to \textbf{EIF/GIF} or \textbf{DIF} when anomalies arise from multivariate correlations or non-linear structures~\cite{hariri2019extended,lesouple2021generalized,xu2023deep}; (ii) integrating appropriate categorical feature encoding and streaming adaptations to handle evolving data distributions and concept drift~\cite{cao2025survey}; and (iii) augmenting anomaly scores with unsupervised explainability methods---such as Extended Isolation Forest Feature Importance (ExIFFI) or Function-Based Isolation Forest (FuBIF)---because real-world engineering and security workflows require actionable global and local feature-level explanations to support root-cause analysis rather than anomaly scores alone~\cite{arcudi2025fubif,arcudi2024exiffi}.
+    \end{itemize}
+\end{itemize}
