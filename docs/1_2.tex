@@ -1,0 +1,157 @@
+% !TEX root = Report.tex
+% ============================================================
+% 1.2 Related work
+% (content only -- the \subsection heading lives in Report.tex)
+% ============================================================
+
+Before iForest, anomaly detectors broadly followed one of two strategies: build a
+model (a \emph{profile}) of normal data and flag whatever does not fit it, or
+measure how far each instance lies from its neighbours using distances or local
+densities. The paper positions itself against both, and in its experiments
+compares iForest with three representative methods: ORCA (distance-based), LOF
+(density-based) and Random Forests (tree-ensemble based). We review these lines of
+work below, focusing on the core idea of each, the limitation that remains, and
+what that limitation means in practice.
+
+\paragraph{Profile-based model methods.}
+These methods learn a description of what normal data looks like and treat
+instances that deviate from it as anomalies. Statistical methods fit a
+distribution to the data, for instance a robust Gaussian estimated with the Minimum
+Covariance Determinant~\cite{rousseeuw1999fast}, and score each instance by its
+Mahalanobis distance to the fitted model. Classification-based methods recast the
+task as a classification problem, e.g.\ by generating artificial examples and
+training a classifier to separate them from real data~\cite{abe2006outlier}.
+Clustering-based methods group the data first and flag instances that belong to
+small clusters or lie far from large ones~\cite{he2003discovering}.
+
+\emph{Limitation.} As noted in~\cite{liu2008isolation}, the model is optimised to
+describe normal instances, not to detect anomalies; detection is only a by-product
+of how poorly an instance fits. When normal behaviour is complex or multimodal,
+the profile is either too loose (anomalies are missed) or too tight (normal points
+are flagged). In addition, fitting a full model of the data, such as a covariance
+matrix in $d$ dimensions or a clustering of all $n$ points, is expensive, which
+restricts many of these methods to small, low-dimensional data.
+
+\emph{Practical consequence.} In the payment example, the profile would have to
+capture every legitimate spending pattern. Rare but genuine behaviour, such as
+unusually large transfers during holiday seasons, would then be flagged as
+fraud, and re-fitting the full model on millions of transactions every day is
+costly.
+
+\paragraph{Distance-based methods (ORCA).}
+Distance-based methods assume that normal instances have many close neighbours,
+whereas anomalies lie in sparse regions. Knorr and Ng~\cite{knorr1998algorithms}
+define an outlier as an instance with fewer than a given fraction of the data
+within some distance $D$. A widely used variant scores each instance by the
+distance to its $k$-th nearest neighbour, $s(x) = d_k(x)$, which costs
+$O(n^2 d)$ when computed naively. ORCA~\cite{bay2003mining} speeds this up by
+processing instances in random order and keeping only the current top-$N$
+outliers: once an instance's running $k$-NN distance drops below the weakest
+score in the top-$N$ list, the search for that instance is pruned. In practice
+this gives near-linear running time.
+
+\emph{Limitation.} The speed-up depends on aggressive pruning, which only works
+when $N$ is small. Producing a full ranking, as needed for AUC, requires a large
+$N$, and the cost moves back towards quadratic. More fundamentally, $k$-NN
+distances only expose anomalies that are \emph{isolated in space}. When anomalies
+form a cluster larger than $k$ whose density is similar to or higher than that of
+normal data, each anomaly has close neighbours (namely, other anomalies) and goes
+undetected. This is known as the \emph{masking} effect. Distances also become less
+informative in high dimensions, especially when many attributes are irrelevant.
+
+\emph{Practical consequence.} In the paper's experiments, ORCA (with $k=5$ and
+$N=n/8$) reaches an AUC of only 0.36 on Http and 0.33 on Mulcross, worse than
+random ranking, because both data sets contain large anomaly clusters; raising
+$k$ to 150 did not help. On Http it also needs 9,487 seconds, compared with 15.6
+seconds for iForest. In the payment example, a coordinated fraud ring issuing
+many similar transactions would form exactly such a dense cluster and be masked.
+
+\paragraph{Density-based methods (LOF).}
+The Local Outlier Factor~\cite{breunig2000lof} compares the density around an
+instance with the density around its neighbours. For each instance $x$, the
+local reachability density $\mathrm{lrd}_k(x)$ is the inverse of the average
+reachability distance from $x$ to its $k$ nearest neighbours $N_k(x)$, and
+\begin{equation}
+    \mathrm{LOF}_k(x) = \frac{1}{|N_k(x)|}
+    \sum_{o \in N_k(x)} \frac{\mathrm{lrd}_k(o)}{\mathrm{lrd}_k(x)} .
+\end{equation}
+A value close to 1 means that $x$ is as dense as its neighbourhood, while a value
+much larger than 1 means that $x$ lies in a sparser region than its neighbours.
+Because the comparison is local, LOF can detect outliers next to clusters of
+different densities, which a single global distance threshold would miss.
+
+\emph{Limitation.} LOF needs the $k$-nearest neighbours of every instance, which
+costs $O(n^2)$ distance computations without an index structure, and spatial
+indexes degrade quickly as $d$ grows. Its results are also sensitive to the choice
+of $k$, and anomaly clusters larger than $k$ still suffer from masking.
+
+\emph{Practical consequence.} In the paper, LOF could not finish on the four
+largest data sets (from 95{,}156 to 567{,}497 instances) within a reasonable time.
+On Mammography, with only 11,183 instances, it takes 14,647 seconds and reaches an
+AUC of 0.67, whereas iForest takes 0.66 seconds and reaches 0.86. A daily batch of
+five million payments is far beyond what LOF can process.
+
+\paragraph{Random Forest proximity (RF).}
+Shi and Horvath~\cite{shi2006unsupervised} use Random Forests for unsupervised
+learning by turning it into a supervised problem. A synthetic class is generated
+by sampling points uniformly within the range of each attribute, and a forest is
+trained to separate real data from synthetic data. The \emph{proximity} between
+two instances is the fraction of trees in which they fall into the same leaf, and
+outliers are instances whose proximities to all other instances are small. RF is
+the closest relative of iForest, since both are randomised tree ensembles, but in
+RF the trees are used only indirectly, to build a similarity measure that again
+profiles the normal data.
+
+\emph{Limitation.} The proximity matrix has one entry per pair of instances,
+including synthetic ones, so it needs $O\big((2n)^2\big)$ memory. Generating the
+synthetic class doubles the training data, and uniform sampling covers a
+high-dimensional bounding box poorly, so the artificial contrast becomes less
+informative as $d$ grows.
+
+\emph{Practical consequence.} The paper could run RF only on the four smallest
+data sets, all with fewer than 800 instances. For Http, the proximity matrix
+would contain about $(2 \times 567{,}497)^2 \approx 1.3 \times 10^{12}$ entries,
+i.e.\ several terabytes of memory even in single precision.
+
+\paragraph{Summary.}
+Table~\ref{tab:related-work} summarises the methods above. They share two
+characteristics: they either model the normal data as a whole or compute
+relations (distances, densities, proximities) between all pairs of instances.
+As a result, their cost grows at least quadratically with $n$ in the worst case,
+and having more data can make detection worse through masking. Sampling-based
+approximations such as~\cite{wu2006outlier} reduce the running time of
+distance-based detection, but, according to~\cite{liu2008isolation}, they still
+achieve only approximately linear time and require a large amount of memory.
+iForest takes a different route: instead of describing normal instances, it
+isolates anomalies directly, uses no distance or density measure, and builds
+each tree from a small sub-sample of the data.
+
+\begin{table}[ht]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{p{2.4cm} p{4.6cm} p{4.6cm} p{3.2cm}}
+        \hline
+        \textbf{Method} & \textbf{Core idea} & \textbf{Main limitation} & \textbf{Cost} \\
+        \hline
+        Profile-based (MCD, clustering, classification)
+            & Model normal data; flag instances that do not fit
+            & Not optimised for anomalies; costly full model; limited to small, low-dimensional data
+            & Model-dependent, often super-linear in $n$ or $d$ \\
+        ORCA
+            & Large $k$-NN distance $\Rightarrow$ anomaly; randomisation and pruning
+            & Masking by anomaly clusters larger than $k$; full ranking weakens pruning
+            & Near-linear in practice, $O(n^2 d)$ worst case \\
+        LOF
+            & Lower local density than neighbours $\Rightarrow$ anomaly
+            & $k$-NN search for every instance; sensitive to $k$
+            & $O(n^2 d)$ time without an index \\
+        RF proximity
+            & Real vs.\ synthetic forest; low proximity $\Rightarrow$ anomaly
+            & Pairwise proximity matrix; synthetic data poor in high dimensions
+            & $O(n^2)$ memory \\
+        \hline
+    \end{tabular}
+    \caption{Summary of the main approaches that iForest builds on or compares against.}
+    \label{tab:related-work}
+\end{table}

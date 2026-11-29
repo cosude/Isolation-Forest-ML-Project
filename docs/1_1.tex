@@ -1,0 +1,73 @@
+% !TEX root = Report.tex
+% ============================================================
+% 1.1 Anomaly detection problem and its application
+% (content only -- the \subsection heading lives in Report.tex)
+% ============================================================
+
+An \emph{anomaly} (or outlier) is an observation whose characteristics differ
+markedly from those of the bulk of the data. Detecting such observations matters
+because they usually correspond to rare but consequential events: a fraudulent
+payment, a network intrusion, a malignant tumour, or a machine that is about to
+fail~\cite{chandola2009anomaly}. In these settings the anomalies are exactly the
+instances that someone has to act on, so both missing them and burying them under
+false alarms carry a real cost.
+
+\paragraph{Problem statement.}
+The Isolation Forest paper~\cite{liu2008isolation} addresses \emph{unsupervised}
+anomaly detection on continuous-valued data. We are given a data set
+$X = \{x_1, \dots, x_n\}$ of $n$ instances, each $x_i \in \mathbb{R}^d$, and no
+label indicating which instances are anomalous. The goal is to learn a scoring
+function $s : \mathbb{R}^d \to \mathbb{R}$ that gives higher scores to instances
+that are more likely to be anomalies. The output is a \emph{ranking} of all
+instances rather than a hard decision: a threshold, or simply the top-$k$ instances,
+can be chosen afterwards according to how many alerts the user is able to inspect.
+Ground-truth labels are used only at evaluation time, where the ranking is compared
+with the true anomalies through the area under the ROC curve (AUC).
+
+The paper makes this problem tractable through a single assumption about what
+anomalies look like: they are \emph{few and different}. ``Few'' means that
+anomalies form a small minority of the data; ``different'' means that their
+attribute values deviate clearly from those of normal instances. iForest turns
+these two properties directly into a detection mechanism, as described later in
+this report.
+
+Beyond detection quality, the paper puts strong emphasis on two practical
+requirements. First, the detector must scale to very large data sets, with
+hundreds of thousands to millions of instances. Second, it should remain usable on
+high-dimensional data that contain many irrelevant attributes. As discussed in the
+next subsection, most earlier methods struggle with at least one of the two.
+
+\paragraph{A motivating example.}
+Consider a mobile payment service that processes around five million transactions
+per day. Each transaction can be described by a few numeric features: the amount,
+the time since the account's previous transaction, the number of transactions in
+the last hour, the distance between the current device location and the account's
+usual location, and the age of the account. Fraudulent transactions make up well
+under 0.1\% of the traffic. This scenario fits the problem above for several
+reasons.
+
+\begin{itemize}
+    \item \textbf{Labels are scarce and arrive late.} A transaction is confirmed as
+    fraud only after a customer complains or a chargeback is filed, often days or
+    weeks later, and a newly invented fraud scheme has no labelled examples at all.
+    A supervised classifier trained on past fraud would miss new patterns, whereas
+    an unsupervised detector needs no labels in the first place.
+    \item \textbf{Fraud is ``few and different''.} Fraudsters tend to move large
+    amounts quickly, from new devices, at unusual hours, and from unusual
+    locations, so their transactions sit far from the regular spending behaviour
+    of genuine users.
+    \item \textbf{Scale and latency matter.} With millions of transactions a day, a
+    method whose cost grows quadratically with $n$ (for example, one that compares
+    every transaction with every other) is not an option, and each new transaction
+    has to be scored within milliseconds, before the payment is approved.
+    \item \textbf{The ranking is what analysts actually use.} A fraud team can
+    review only a few hundred cases per day. What matters is that true fraud cases
+    appear near the top of the ranked list, which is exactly what AUC measures.
+\end{itemize}
+
+Errors are costly in both directions: a missed fraud case is a direct financial
+loss, while too many false alarms block legitimate customers and overwhelm the
+review team. The same structure appears in network intrusion detection, medical
+screening, and industrial monitoring, which is reflected in the benchmark data
+used by the paper: the Http and Smtp subsets of KDD Cup~99 come from network
+traffic, while Mammography, Breastw and Arrhythmia come from medical diagnosis.
