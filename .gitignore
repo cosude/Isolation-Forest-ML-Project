@@ -19,3 +19,6 @@ partial_movie_files/
 *.toc
 *.bbl
 *.blg
+
+data/benchmarks/*
+!data/benchmarks/.gitkeep
