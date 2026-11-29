@@ -1,4 +1,4 @@
-Liu, Ting and Zhou\footnote{F. T. Liu, K. M. Ting, and Z.-H. Zhou. Isolation Forest. In \emph{Proceedings of the 8th IEEE International Conference on Data Mining (ICDM)}, pages 413--422, 2008.} evaluate iForest with four experiments in Section~5 of the paper. This subsection summarizes the objective of each experiment, the datasets, the evaluation metrics, the compared methods, the evaluation protocol, and the main results reported by the authors.
+Liu, Ting and Zhou~\cite{liu2008isolation} evaluate iForest with four experiments in Section~5 of the paper. This subsection summarizes the objective of each experiment, the datasets, the evaluation metrics, the compared methods, the evaluation protocol, and the main results reported by the authors.
 
 \subsubsection{Experimental objectives}
 
@@ -26,10 +26,10 @@ Section & Objective & Datasets \\
 The paper uses eleven real datasets and one synthetic dataset. Each dataset has ground-truth labels that identify the anomalies, and each had been used in earlier work on anomaly detection.
 
 \begin{itemize}
-    \item Http and Smtp are the two largest subsets of the KDD Cup 1999 network intrusion data, prepared as in Yamanishi et al.\footnote{K. Yamanishi, J. Takeuchi, G. Williams, and P. Milne. On-line unsupervised outlier detection using finite mixtures with discounting learning algorithms. In \emph{Proceedings of the 6th ACM SIGKDD}, pages 320--324, 2000.}
-    \item Annthyroid, Arrhythmia, Breastw (Wisconsin Breast Cancer), ForestCover (Forest Cover Type), Ionosphere, Pima, Satellite and Shuttle come from the UCI Machine Learning Repository.\footnote{A. Asuncion and D. Newman. UCI machine learning repository, 2007.}
+    \item Http and Smtp are the two largest subsets of the KDD Cup 1999 network intrusion data, prepared as in Yamanishi et al.~\cite{yamanishi2000online}.
+    \item Annthyroid, Arrhythmia, Breastw (Wisconsin Breast Cancer), ForestCover (Forest Cover Type), Ionosphere, Pima, Satellite and Shuttle come from the UCI Machine Learning Repository~\cite{asuncion2007uci}.
     \item Mammography was provided by Aleksandar Lazarevic.
-    \item Mulcross is produced by the data generator of Rocke and Woodruff,\footnote{D. M. Rocke and D. L. Woodruff. Identification of outliers in multivariate data. \emph{Journal of the American Statistical Association}, 91(435):1047--1061, 1996.} which creates a multivariate normal distribution together with a chosen number of anomaly clusters. The authors use a contamination ratio of 10\%, a distance factor of 2 (the distance between the center of the normal cluster and the centers of the anomaly clusters) and two anomaly clusters.
+    \item Mulcross is produced by the data generator of Rocke and Woodruff~\cite{rocke1996identification}, which creates a multivariate normal distribution together with a chosen number of anomaly clusters. The authors use a contamination ratio of 10\%, a distance factor of 2 (the distance between the center of the normal cluster and the centers of the anomaly clusters) and two anomaly clusters.
 \end{itemize}
 
 Most of the real datasets are classification datasets: the authors designate one or several rare classes as anomalies and treat the remaining classes as normal. Table~\ref{tab:oer-datasets} lists the datasets in decreasing order of size, where $n$ is the number of instances and $d$ the number of attributes. Only continuous attributes are kept; all nominal and binary attributes are removed. Anomaly labels are assumed to be unavailable during training and are used only to compute AUC.
@@ -71,7 +71,7 @@ All experiments report two metrics.
 
 \subsubsection{Compared methods and settings}
 
-Table~\ref{tab:oer-methods} summarizes the methods and their settings in Experiment~5.1. ORCA was proposed by Bay and Schwabacher,\footnote{S. D. Bay and M. Schwabacher. Mining distance-based outliers in near linear time with randomization and a simple pruning rule. In \emph{Proceedings of the 9th ACM SIGKDD}, pages 29--38, 2003.} LOF by Breunig et al.,\footnote{M. M. Breunig, H.-P. Kriegel, R. T. Ng, and J. Sander. LOF: identifying density-based local outliers. \emph{ACM SIGMOD Record}, 29(2):93--104, 2000.} and the use of RF without labels follows Shi and Horvath.\footnote{T. Shi and S. Horvath. Unsupervised learning with random forest predictors. \emph{Journal of Computational and Graphical Statistics}, 15(1):118--138, 2006.}
+Table~\ref{tab:oer-methods} summarizes the methods and their settings in Experiment~5.1. ORCA was proposed by Bay and Schwabacher~\cite{bay2003mining}, LOF by Breunig et al.~\cite{breunig2000lof}, and the use of RF without labels follows Shi and Horvath~\cite{shi2006unsupervised}.
 
 \begin{table}[htbp]
 \centering
