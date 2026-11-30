@@ -1,0 +1,10 @@
+The paper's files are not available, so ten datasets come from ADBench's preprocessed versions rather than from the original UCI or KDD files. As Table~\ref{tab:data-compare} shows, eleven of the twelve datasets match the paper in $n$ and $d$, and every anomaly ratio agrees with the paper's rounded figure. The differences are:
+\begin{itemize}
+    \item Annthyroid has 7,200 instances instead of 6,832, a gap of 368 instances, and its anomaly ratio is 7.42\% instead of 7\%.
+    \item Http has one more instance than the paper (567,498 against 567,497); this does not change the anomaly ratio at the precision the paper reports.
+    \item Mammography (2.32\%), ForestCover (0.96\%) and Shuttle (7.15\%) differ from the paper's ratios only because the paper rounds to one significant figure.
+\end{itemize}
+
+The paper compares against ORCA, a pruning-based nearest-neighbour method. However, ORCA was not used and was replaced by k-NN with $k=5$, using scikit-learn. Both methods are based on nearest-neighbour distances, so the AUC is comparable in spirit, but the scores are not guaranteed to be identical. Because ORCA's pruning is absent from our version, its processing times are not directly comparable to ORCA's.
+
+The unsupervised random forest needs an $n \times n$ proximity matrix, so it was run only for $n \le 1000$. This covers Pima, Breastw, Arrhythmia and Ionosphere, which are the datasets where the paper reports an RF result.

@@ -1,0 +1,53 @@
+All twelve benchmark datasets mentioned in \ref{subsubsec:datasets} are obtained from two public sources:
+\begin{enumerate}
+    \item ADBench (Classical)~\cite{han2022adbench}: ten datasets (Http, ForestCover, Smtp, Shuttle, Mammography, Annthyroid, Satellite, Pima, Breastw and Ionosphere). ADBench distributes each one as a ready-made \texttt{.npz} file holding a feature matrix \texttt{X} and a binary label vector \texttt{y}. The files are downloaded from the official GitHub repository.
+    \item OpenML~\cite{vanschoren2014openml}: Mulcross (data id 40897) and Arrhythmia (data id 5), fetched via the \textit{scikit-learn} library.
+\end{enumerate}
+
+In terms of preprocessing, all datasets are converted to the same format: a feature matrix $X \in \mathbb{R}^{n \times d}$ and a binary label vector $y$, where $y=1$ marks an anomaly and $y=0$ a normal point. The ADBench datasets are used as released, without rescaling or removing any instance or attribute. For the two OpenML datasets, anomaly labelling follows the paper's description:
+\begin{enumerate}
+    \item Mulcross: the smaller class (10\% of the instances) is taken as the anomaly class.
+    \item Arrhythmia: the five attributes with missing values are removed, leaving 274 attributes as in Table~\ref{tab:oer-datasets}. Classes 3, 4, 5, 7, 8, 9, 14 and 15 are merged into the anomaly class and the rest are treated as normal.
+\end{enumerate}
+Each dataset is checked for consistent shapes, missing values and valid labels before it is saved.
+
+The source, size, anomaly ratio and SHA-256 hash of every prepared dataset were recorded in a metadata file for verifications if needed.
+
+Table~\ref{tab:data-compare} compares the datasets obtained with Table~2 of the paper.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Prepared datasets compared with Table~2 of the paper.}
+\label{tab:data-compare}
+\begin{tabular}{l r r r r r r}
+\hline
+Dataset & $n$ (ours) & $n$ (paper) & $d$ (ours) & $d$ (paper) & Ratio (ours) & Ratio (paper) \\
+\hline
+Http        & 567,498 & 567,497 & 3   & 3   & 0.39\%  & 0.4\%  \\
+ForestCover & 286,048 & 286,048 & 10  & 10  & 0.96\%  & 0.9\%  \\
+Mulcross    & 262,144 & 262,144 & 4   & 4   & 10.00\% & 10\%   \\
+Smtp        & 95,156  & 95,156  & 3   & 3   & 0.03\%  & 0.03\% \\
+Shuttle     & 49,097  & 49,097  & 9   & 9   & 7.15\%  & 7\%    \\
+Mammography & 11,183  & 11,183  & 6   & 6   & 2.32\%  & 2\%    \\
+Annthyroid  & 7,200   & 6,832   & 6   & 6   & 7.42\%  & 7\%    \\
+Satellite   & 6,435   & 6,435   & 36  & 36  & 31.64\% & 32\%   \\
+Pima        & 768     & 768     & 8   & 8   & 34.90\% & 35\%   \\
+Breastw     & 683     & 683     & 9   & 9   & 34.99\% & 35\%   \\
+Arrhythmia  & 452     & 452     & 274 & 274 & 14.60\% & 15\%   \\
+Ionosphere  & 351     & 351     & 32  & 32  & 35.90\% & 36\%   \\
+\hline
+\end{tabular}
+\end{table}
+
+All experiments were run on a laptop with an Intel Core i7-11800H CPU, 16\,GB of RAM and Windows~11. The code is written in Python~3.14 with NumPy~2.5.5 and scikit-learn~1.9.1. Scikit-learn was used for the baselines and for the AUC, and our own implementation of iForest as the main method; the scikit-learn implementation of iForest serves only as a cross-check. All methods run on a single thread.
+
+The paper reports its timings on single-threaded jobs running at 2.3\,GHz on a Linux cluster hosted by VPAC (without specifying the exact CPU architecture or memory capacity). Consequently, raw runtimes are not directly comparable across hardware, so comparisons are mainly on processing times as ratios to iForest rather than as absolute seconds.
+
+The recommended setting for iForest was used~\cite{liu2008isolation}: $t=100$ trees and sub-sampling size $\psi=256$. The other methods use the following settings:
+\begin{itemize}
+    \item k-NN (substitute for ORCA): the anomaly score is the mean distance to the $k=5$ nearest neighbours.
+    \item LOF: $k=10$ neighbours.
+    \item RF: unsupervised random forest proximity~\cite{shi2006unsupervised} with 100 trees, run only on datasets with $n \le 1000$ because it needs an $n \times n$ proximity matrix.
+\end{itemize}
+Randomized methods (iForest and RF) are repeated 10 times with seeds 42 to 51 and averaged; k-NN and LOF are deterministic and run once. Every method is trained and scored on the full dataset, and the labels are used only to compute the AUC. Processing time is the wall-clock time of training plus scoring, excluding data loading.

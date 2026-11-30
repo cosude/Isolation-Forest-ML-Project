@@ -1,0 +1,133 @@
+The overview diagram of the Isolation Forest algorithm is shown in the figure \ref{fig:iforest-workflow} below.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.95\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/IsoForest_Training.png}
+        \caption{Training stage: constructing an ensemble of $t$ Isolation Trees from random sub-samples of size $\psi$ with height limit $l$.}
+        \label{fig:iforest-training}
+    \end{subfigure}
+    
+    \vspace{0.5cm}
+    
+    \begin{subfigure}[b]{0.95\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/IsoForest_Testing.png}
+        \caption{Testing stage: computing anomaly scores $\mathbf{s}$ using the trained iForest, sorting in descending order, and extracting the top $m$ anomalies.}
+        \label{fig:iforest-testing}
+    \end{subfigure}
+    
+    \caption{Overall workflow of the Isolation Forest algorithm, illustrating (a) the training phase and (b) the testing phase.}
+    \label{fig:iforest-workflow}
+\end{figure}
+
+\subsubsection{Isolation Tree}
+\label{subsubsec:itree}
+Isolation Tree is a full binary tree whose node $T$ is either:
+\begin{enumerate}
+    \item[a.] A leaf node: has no child.
+    \item[b.] An internal node: has exactly two children $T_l$ and $T_r$.
+\end{enumerate}
+
+Internal node $T$ of an isolation tree is a test consisting of an attribute $q$ and a split value $p$ such that all data points with $q < p$ belong to the left sub-tree rooted at $T_l$ and $T_r$ otherwise.
+
+Given a data with $n$ samples, that is  $X=\{x_1, \dots, x_n\}$, an isolation tree is constructed by recursively partitioning $X$ using randomly selecting $q$ and $p$. Let $X' \subseteq X$ be the subset of data points associated with the sub-tree rooted at node $T$, $T$ becomes a leaf node when any of the following conditions is met:
+\begin{enumerate}
+    \item $T$ reaches a depth limit $l$.
+    \item $|X'| = 1$.
+    \item $\forall x_1, x_2 \in X', x_1 = x_2$.
+\end{enumerate}
+
+An isolation tree has maximum $2n - 1$ nodes, including $n$ leaf nodes and $n-1$ internal ones. Therefore, isolation tree has a worst-case space complexity of $O(n)$.
+
+\subsubsection{Anomaly score}
+\label{subsubsec:anomaly-score}
+Acording to the paper, a data point $x$ is more likely to be an anomaly if $h(x)$ is small. $h(x)$ is a function that outputs the number of edges $x$ traverses an isolation tree from the root node until reaching a leaf node.
+
+To obtain an anomaly scoring function, $h(x)$ is normalized using a function for average path length of unsuccessful search in Binary Search Tree (BST), that is:
+\begin{equation}
+c(n)=2H(n-1)-\frac{2(n-1)}{n},
+\end{equation}
+where $\ln(i) + \gamma \approx \ln(i) + 0.5772$, $\gamma$ is Euler's constant.
+
+The anomaly score $s$ of a data point $x$ is then:
+\begin{equation}
+    s(x,n)=2^{-\frac{E(h(x))}{c(n)}},
+\end{equation}
+
+where $E(h(x))$ averages $h(x)$ from an Isolation Forest consisting of many isolation trees (See \ref{subsubsec:paper-iforest}).
+
+Some properties of $s(x,n)$:
+\begin{itemize}
+    \item $s(x,n)$ is bounded in the range $(0,1]$.
+    \item $s(x,n) = 1$ shows $x$ is definitely an anomaly.
+    \item $s(x,n) << 0.5$ shows it is safe to treat $x$ is a normal instance.
+\end{itemize}
+
+\subsubsection{Detecting anomaly using Isolation Forest}
+\label{subsubsec:paper-iforest}
+Isolation Forest detects anomalies via two stages: training and testing.
+
+\paragraph{Training stage:}
+\begin{itemize}
+    \item Input:
+    \begin{enumerate}
+        \item $X$: input data
+        \item $t$: number of isolation trees
+        \item $\psi$: sub-sampling size.
+
+\textit{The depth limit (see Section~\ref{subsubsec:itree}) $l=\lceil \log_2{\psi}\rceil$.}
+
+    \end{enumerate}
+    \item Output: an isolation forest consisting of $t$ isolation tree.
+\end{itemize}
+
+Each isolation tree is constructued from a randomly selected sub-sample $X'\subseteq X$ such that $|X'|=\psi$. All $t$ isolation trees created have maximum height of $l$ (see Section \ref{subsubsec:itree}).
+
+The training stage which yields an isolation forest has time complexity of $O(t\psi\log\psi)$.
+
+\paragraph{Testing stage:}
+Each data point will be assigned an anomaly score $s$ described in \ref{subsubsec:anomaly-score}. However, to account for unbuilt sub-tree beyond the height limit, the calculation of $h(x)$ in \ref{subsubsec:anomaly-score} adds $c(Size)$ where $Size$ is the number of data points belonging to the same unbuilt leaf node.
+
+The top $m$ anomalies can be retrieved by simply sorting the data points using $s$ in descending order and then take the top $m$ instances.
+
+The testing stage has time complexity of $O(nt\log\psi)$.
+
+\subsubsection{Space and time complexity of Isolation Forest}
+\label{subsubsec:space-time-isolation-forest}
+Accounting for both training and testing stage, the overall time complexity of the Isolation Forest algorithm is $O(nt\log\psi)$.
+
+In terms of memory usage, we can derive the space complexity of Isolation Forest based on that of Isolation Tree mentioned in Section \ref{subsubsec:itree}.
+
+Since Isolation Tree gives $O(n)$ where $n$ is the sample size and Isolation Tree is basically $t$ Isolation Trees where each is built from a sub-sample of $\psi$, space complexity of Isolation Forest is $O(t\psi)$.
+
+\subsubsection{Technical comparison of Isolation Forest against ORCA, LOF and Random Forests}
+With the runtime and memory complexity of Isolation Forest established in Section \ref{subsubsec:space-time-isolation-forest}, the comparison between Isolation Forest and three other algorithms is shown in Table \ref{tab:algo-comparison}.
+
+\begin{table}[H]
+    \centering
+    \caption{Technical comparison of Isolation Forest against ORCA, LOF, and Random Forests, where $n$ is the dataset size, $t$ is the number of trees, $\psi$ is the sub-sampling size ($\psi \ll n$), and $m$ is the number of features sampled per split.}
+    \label{tab:algo-comparison}
+    \begin{tabular}{@{}lllll@{}}
+        \toprule
+        \textbf{Algorithm} & \textbf{Paradigm} & \textbf{Training Time} & \textbf{Testing / Scoring Time} & \textbf{Space Complexity} \\
+        \midrule
+        \textbf{Isolation Forest} & Isolation (Unsupervised) & $O(t \psi \log \psi)$ & $O(n t \log \psi)$ & $O(t \psi)$ \\
+        \textbf{ORCA} & Distance-based (Unsupervised) & — & $O(n^2)$ (worst-case)\textsuperscript{*} & $O(n)$ \\
+        \textbf{LOF} & Density-based (Unsupervised) & — & $O(n^2)$\textsuperscript{\dag} & $O(n)$ \\
+        \textbf{Random Forest} & Tree-based (Supervised) & $O(t m n \log n)$ & $O(n t \log n)$ & $O(t n)$ \\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.2cm}
+    
+    \footnotesize
+    \textsuperscript{*}ORCA uses pruning to achieve near-linear time in favorable cases, but degrades to quadratic time in the worst case.\\
+    \textsuperscript{\dag}LOF can achieve $O(n \log n)$ with spatial indexing in low dimensions, but degrades to $O(n^2)$ in high-dimensional spaces.
+\end{table}
+
+Both Isolation Forest and Random Forest require a training stage to construct their corresponding data structure where the former would be faster (since $O(t\psi\log\psi) < O(n\log n) < O(tmn\log n)$). ORCA and LOF on the other hand, require no training time.
+
+Accounting for \textsuperscript{*} and \textsuperscript{\dag}, it is clear that Isolation Forest achieves the overall best time complexity among the algorithms, consistently at $O(nt\log\psi)\approx O(n)$.
+
+In terms of space complexity, for large-scaled datasets where $t\psi\ll n$, Isolation Forest is the most efficient method among the four.
