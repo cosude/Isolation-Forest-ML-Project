@@ -1,6 +1,6 @@
 {
-  "started_at": "2026-11-28T20:00:01",
-  "command": "D:\\Machine Learning\\Isolation-Forest-ML-Project\\src\\experiments\\compare_methods.py",
+  "started_at": "2026-11-30T22:39:14",
+  "command": "D:\\OneDrive\\Desktop\\HCMUS-CNTT(TCTA)\\NAM-BA-(2026-2027)\\HK1\\ML\\project\\src\\experiments\\compare_methods.py",
   "datasets": [
     "http",
     "forestcover",
@@ -31,12 +31,12 @@
   "rf_max_n": 1000,
   "max_samples": null,
   "output_prefix": "compare_methods",
-  "python": "3.13.5",
-  "numpy": "2.4.3",
+  "python": "3.14.0",
+  "numpy": "2.5.5",
   "scikit_learn": "1.9.1",
-  "platform": "Windows-10-10.0.19045-SP0",
-  "processor": "Intel64 Family 6 Model 78 Stepping 3, GenuineIntel",
-  "cpu_count": 4,
+  "platform": "Windows-11-10.0.22631-SP0",
+  "processor": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+  "cpu_count": 16,
   "datasets_used": {
     "http": {
       "n": 567498,
@@ -99,5 +99,5 @@
       "anomalies": 126
     }
   },
-  "finished_at": "2026-11-28T20:10:57"
+  "finished_at": "2026-11-30T22:43:18"
 }

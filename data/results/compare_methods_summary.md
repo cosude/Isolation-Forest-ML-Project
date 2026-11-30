@@ -1,6 +1,6 @@
 # Experiment 5.1: comparison with ORCA, LOF and RF
 
-Generated on 2026-11-28T20:00:01 with 10 run(s) for randomized methods.
+Generated on 2026-11-30T22:39:14 with 10 run(s) for randomized methods.
 
 ## AUC
 
@@ -63,55 +63,55 @@ Generated on 2026-11-28T20:00:01 with 10 run(s) for randomized methods.
 
 | Dataset | Method | Time (ours) | Time (paper) | Ratio to iForest (ours) | Ratio to iForest (paper) |
 |---|---|---:|---:|---:|---:|
-| Http | iForest (this repository) | 11.604 | 15.58 | 1.00 | 1.00 |
-| Http | iForest (scikit-learn) | 6.463 | 15.58 | 0.56 | 1.00 |
-| Http | kNN distance (ORCA substitute) | 23.440 | 9487.47 | 2.02 | 608.95 |
-| Http | LOF | 29.703 | NA | 2.56 | NA |
-| ForestCover | iForest (this repository) | 5.210 | 16.33 | 1.00 | 1.00 |
-| ForestCover | iForest (scikit-learn) | 3.277 | 16.33 | 0.63 | 1.00 |
-| ForestCover | kNN distance (ORCA substitute) | 6.212 | 6995.17 | 1.19 | 428.36 |
-| ForestCover | LOF | 9.169 | NA | 1.76 | NA |
-| Mulcross | iForest (this repository) | 6.547 | 12.52 | 1.00 | 1.00 |
-| Mulcross | iForest (scikit-learn) | 3.599 | 12.52 | 0.55 | 1.00 |
-| Mulcross | kNN distance (ORCA substitute) | 7.851 | 2512.20 | 1.20 | 200.65 |
-| Mulcross | LOF | 11.905 | NA | 1.82 | NA |
-| Smtp | iForest (this repository) | 2.465 | 2.72 | 1.00 | 1.00 |
-| Smtp | iForest (scikit-learn) | 0.974 | 2.72 | 0.40 | 1.00 |
-| Smtp | kNN distance (ORCA substitute) | 1.186 | 267.45 | 0.48 | 98.33 |
-| Smtp | LOF | 1.744 | NA | 0.71 | NA |
-| Shuttle | iForest (this repository) | 1.210 | 3.13 | 1.00 | 1.00 |
-| Shuttle | iForest (scikit-learn) | 0.930 | 3.13 | 0.77 | 1.00 |
-| Shuttle | kNN distance (ORCA substitute) | 6.626 | 156.66 | 5.47 | 50.05 |
-| Shuttle | LOF | 10.174 | 7489.74 | 8.41 | 2392.89 |
-| Mammography | iForest (this repository) | 1.300 | 0.66 | 1.00 | 1.00 |
-| Mammography | iForest (scikit-learn) | 0.370 | 0.66 | 0.28 | 1.00 |
-| Mammography | kNN distance (ORCA substitute) | 0.379 | 4.49 | 0.29 | 6.80 |
-| Mammography | LOF | 0.749 | 14647.00 | 0.58 | 22192.42 |
-| Annthyroid | iForest (this repository) | 0.578 | 0.51 | 1.00 | 1.00 |
-| Annthyroid | iForest (scikit-learn) | 0.402 | 0.51 | 0.70 | 1.00 |
-| Annthyroid | kNN distance (ORCA substitute) | 0.225 | 2.32 | 0.39 | 4.55 |
-| Annthyroid | LOF | 0.290 | 72.02 | 0.50 | 141.22 |
-| Satellite | iForest (this repository) | 1.059 | 1.63 | 1.00 | 1.00 |
-| Satellite | iForest (scikit-learn) | 0.375 | 1.63 | 0.35 | 1.00 |
-| Satellite | kNN distance (ORCA substitute) | 0.487 | 8.51 | 0.46 | 5.22 |
-| Satellite | LOF | 0.254 | 217.39 | 0.24 | 133.37 |
-| Pima | iForest (this repository) | 0.639 | 0.28 | 1.00 | 1.00 |
-| Pima | iForest (scikit-learn) | 0.264 | 0.28 | 0.41 | 1.00 |
-| Pima | kNN distance (ORCA substitute) | 0.010 | 0.06 | 0.02 | 0.21 |
-| Pima | LOF | 0.010 | 1.14 | 0.02 | 4.07 |
-| Pima | RF proximity | 0.645 | 4.98 | 1.01 | 17.79 |
-| Breastw | iForest (this repository) | 0.682 | 0.28 | 1.00 | 1.00 |
-| Breastw | iForest (scikit-learn) | 0.221 | 0.28 | 0.32 | 1.00 |
-| Breastw | kNN distance (ORCA substitute) | 0.008 | 0.04 | 0.01 | 0.14 |
-| Breastw | LOF | 0.010 | 1.77 | 0.01 | 6.32 |
-| Breastw | RF proximity | 0.870 | 3.10 | 1.27 | 11.07 |
-| Arrhythmia | iForest (this repository) | 0.823 | 2.98 | 1.00 | 1.00 |
-| Arrhythmia | iForest (scikit-learn) | 0.321 | 2.98 | 0.39 | 1.00 |
-| Arrhythmia | kNN distance (ORCA substitute) | 0.012 | 0.49 | 0.01 | 0.16 |
-| Arrhythmia | LOF | 0.009 | 6.35 | 0.01 | 2.13 |
-| Arrhythmia | RF proximity | 0.558 | 2.32 | 0.68 | 0.78 |
-| Ionosphere | iForest (this repository) | 0.900 | 0.48 | 1.00 | 1.00 |
-| Ionosphere | iForest (scikit-learn) | 0.284 | 0.48 | 0.32 | 1.00 |
-| Ionosphere | kNN distance (ORCA substitute) | 0.003 | 0.04 | 0.00 | 0.08 |
-| Ionosphere | LOF | 0.002 | 0.64 | 0.00 | 1.33 |
-| Ionosphere | RF proximity | 0.592 | 0.83 | 0.66 | 1.73 |
+| Http | iForest (this repository) | 4.931 | 15.58 | 1.00 | 1.00 |
+| Http | iForest (scikit-learn) | 2.897 | 15.58 | 0.59 | 1.00 |
+| Http | kNN distance (ORCA substitute) | 6.117 | 9487.47 | 1.24 | 608.95 |
+| Http | LOF | 6.942 | NA | 1.41 | NA |
+| ForestCover | iForest (this repository) | 2.050 | 16.33 | 1.00 | 1.00 |
+| ForestCover | iForest (scikit-learn) | 1.273 | 16.33 | 0.62 | 1.00 |
+| ForestCover | kNN distance (ORCA substitute) | 2.754 | 6995.17 | 1.34 | 428.36 |
+| ForestCover | LOF | 3.683 | NA | 1.80 | NA |
+| Mulcross | iForest (this repository) | 2.515 | 12.52 | 1.00 | 1.00 |
+| Mulcross | iForest (scikit-learn) | 1.595 | 12.52 | 0.63 | 1.00 |
+| Mulcross | kNN distance (ORCA substitute) | 2.454 | 2512.20 | 0.98 | 200.65 |
+| Mulcross | LOF | 3.363 | NA | 1.34 | NA |
+| Smtp | iForest (this repository) | 0.843 | 2.72 | 1.00 | 1.00 |
+| Smtp | iForest (scikit-learn) | 0.533 | 2.72 | 0.63 | 1.00 |
+| Smtp | kNN distance (ORCA substitute) | 0.562 | 267.45 | 0.67 | 98.33 |
+| Smtp | LOF | 0.671 | NA | 0.80 | NA |
+| Shuttle | iForest (this repository) | 0.475 | 3.13 | 1.00 | 1.00 |
+| Shuttle | iForest (scikit-learn) | 0.335 | 3.13 | 0.70 | 1.00 |
+| Shuttle | kNN distance (ORCA substitute) | 2.021 | 156.66 | 4.25 | 50.05 |
+| Shuttle | LOF | 2.428 | 7489.74 | 5.11 | 2392.89 |
+| Mammography | iForest (this repository) | 0.236 | 0.66 | 1.00 | 1.00 |
+| Mammography | iForest (scikit-learn) | 0.150 | 0.66 | 0.64 | 1.00 |
+| Mammography | kNN distance (ORCA substitute) | 0.202 | 4.49 | 0.85 | 6.80 |
+| Mammography | LOF | 0.199 | 14647.00 | 0.84 | 22192.42 |
+| Annthyroid | iForest (this repository) | 0.200 | 0.51 | 1.00 | 1.00 |
+| Annthyroid | iForest (scikit-learn) | 0.120 | 0.51 | 0.60 | 1.00 |
+| Annthyroid | kNN distance (ORCA substitute) | 0.066 | 2.32 | 0.33 | 4.55 |
+| Annthyroid | LOF | 0.084 | 72.02 | 0.42 | 141.22 |
+| Satellite | iForest (this repository) | 0.274 | 1.63 | 1.00 | 1.00 |
+| Satellite | iForest (scikit-learn) | 0.128 | 1.63 | 0.47 | 1.00 |
+| Satellite | kNN distance (ORCA substitute) | 0.085 | 8.51 | 0.31 | 5.22 |
+| Satellite | LOF | 0.050 | 217.39 | 0.18 | 133.37 |
+| Pima | iForest (this repository) | 0.215 | 0.28 | 1.00 | 1.00 |
+| Pima | iForest (scikit-learn) | 0.086 | 0.28 | 0.40 | 1.00 |
+| Pima | kNN distance (ORCA substitute) | 0.003 | 0.06 | 0.01 | 0.21 |
+| Pima | LOF | 0.003 | 1.14 | 0.02 | 4.07 |
+| Pima | RF proximity | 0.251 | 4.98 | 1.17 | 17.79 |
+| Breastw | iForest (this repository) | 0.242 | 0.28 | 1.00 | 1.00 |
+| Breastw | iForest (scikit-learn) | 0.089 | 0.28 | 0.37 | 1.00 |
+| Breastw | kNN distance (ORCA substitute) | 0.004 | 0.04 | 0.02 | 0.14 |
+| Breastw | LOF | 0.005 | 1.77 | 0.02 | 6.32 |
+| Breastw | RF proximity | 0.247 | 3.10 | 1.02 | 11.07 |
+| Arrhythmia | iForest (this repository) | 0.196 | 2.98 | 1.00 | 1.00 |
+| Arrhythmia | iForest (scikit-learn) | 0.084 | 2.98 | 0.43 | 1.00 |
+| Arrhythmia | kNN distance (ORCA substitute) | 0.009 | 0.49 | 0.05 | 0.16 |
+| Arrhythmia | LOF | 0.015 | 6.35 | 0.08 | 2.13 |
+| Arrhythmia | RF proximity | 0.172 | 2.32 | 0.87 | 0.78 |
+| Ionosphere | iForest (this repository) | 0.261 | 0.48 | 1.00 | 1.00 |
+| Ionosphere | iForest (scikit-learn) | 0.085 | 0.48 | 0.33 | 1.00 |
+| Ionosphere | kNN distance (ORCA substitute) | 0.008 | 0.04 | 0.03 | 0.08 |
+| Ionosphere | LOF | 0.004 | 0.64 | 0.02 | 1.33 |
+| Ionosphere | RF proximity | 0.178 | 0.83 | 0.68 | 1.73 |
