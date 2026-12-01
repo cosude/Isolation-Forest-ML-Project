@@ -1,0 +1,58 @@
+{
+  "started_at": "2026-12-01T18:48:43",
+  "command": "/home/cuongnguyen/Isolation-Forest-ML-Project/src/experiments/high_dim_analysis.py",
+  "datasets": [
+    "mammography",
+    "annthyroid"
+  ],
+  "methods": [
+    "iforest_clean",
+    "iforest_kurtosis",
+    "knn_noisy"
+  ],
+  "subspace_sizes": [
+    2,
+    4,
+    6,
+    8,
+    16,
+    32,
+    64,
+    128,
+    256,
+    512
+  ],
+  "noise_dims": 506,
+  "noise_seed": 12345,
+  "runs": 10,
+  "seed": 42,
+  "trees": 100,
+  "psi": 256,
+  "knn_k": 5,
+  "max_samples": null,
+  "output_prefix": "high_dim_analysis",
+  "output_dir": "/home/cuongnguyen/Isolation-Forest-ML-Project/data/results",
+  "python": "3.12.3",
+  "numpy": "2.5.5",
+  "scikit_learn": "1.9.1",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "processor": "x86_64",
+  "cpu_count": 12,
+  "datasets_used": {
+    "mammography": {
+      "n": 11183,
+      "d_original": 6,
+      "d_noise": 506,
+      "d_total": 512,
+      "anomalies": 260
+    },
+    "annthyroid": {
+      "n": 7200,
+      "d_original": 6,
+      "d_noise": 506,
+      "d_total": 512,
+      "anomalies": 534
+    }
+  },
+  "finished_at": "2026-12-01T18:54:31"
+}
