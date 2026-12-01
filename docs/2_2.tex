@@ -1,0 +1,203 @@
+The iForest algorithm was implemented using only the Python standard library and NumPy based on the paper's description. The implementation consists of two main components: data structures and algorithms. Table~\ref{tab:code-map} maps each component of the method to the code.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Correspondence between the paper and our implementation.}
+\label{tab:code-map}
+\begin{tabular}{p{4.2cm} p{6.3cm} p{2.6cm}}
+\hline
+Paper & Our code & Original paper \\
+\hline
+External and internal nodes of an iTree & \texttt{ExternalNode(size)} and \texttt{InternalNode(left, right, split\_att, split\_value)} in \texttt{node.py} & Section 2, Algorithm 2 \\
+Tree, forest and height limit $l=\lceil\log_2\psi\rceil$ & \texttt{IsolationTree}, \texttt{IsolationForest} and its \texttt{height\_limit} property & Algorithm 1, line 2 \\
+iTree construction & \texttt{\_build\_node} and \texttt{build\_itree} in \texttt{itree.py} & Algorithm 2 \\
+iForest training (sub-sampling, $t$ trees) & \texttt{train\_iforest} in \texttt{iforest.py} & Algorithm 1 \\
+Average path length $c(n)$ & \texttt{average\_path\_length} in \texttt{scoring.py} & Equation~(1) \\
+Path length $h(x)$ with leaf adjustment & \texttt{path\_length} in \texttt{scoring.py} & Algorithm 3 \\
+Anomaly score $s(x,\psi)$ & \texttt{anomaly\_score} in \texttt{scoring.py}; \texttt{evaluate\_iforest} averages $h(x)$ over trees & Equation~(2) \\
+Top-$m$ anomalies & \texttt{top\_anomalies} in \texttt{iforest.py} & Section 4.2 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Data structures}
+As mentioned in Section \ref{subsec:proposed-solution}, the iForest algorithm uses $4$ data structures: \textit{Isolation Forest} which contains many \textit{Isolation Tree}s, each tree has two types of node - \textit{External Node} and \textit{Internal Node}. All are implemented as plain Python objects with \texttt{slots=True} to keep each node small. This is important because a forest holds at most $t(2\psi-1)$ nodes.
+
+\begin{enumerate}
+    \item \texttt{ExternalNode} has a single field, \texttt{size}, the number of training points that reached the node. The value is needed by the adjustment $c(\text{size})$ in Algorithm~\ref{alg:pathlength}.
+    \item \texttt{InternalNode} has the fields \texttt{left}, \texttt{right} (child nodes), \texttt{split\_att} (the column index $q$) and \texttt{split\_value} (the threshold $p$). A node is either an \texttt{ExternalNode} or an \texttt{InternalNode} (the type alias \texttt{Node}), so every internal node has exactly two children, as in a proper binary tree.
+    \item \texttt{IsolationTree} stores the root node and the height limit used to grow it. No parent pointers or training points are kept, only the tests and the leaf sizes.
+    \item \texttt{IsolationForest} stores the hyperparameters $t$ (\texttt{num\_trees}), $\psi$ (\texttt{subsample\_size}) and \texttt{random\_seed}, and the list of trees. Its \texttt{height\_limit} property computes $\lceil\log_2\psi\rceil$ from the sub-sampling size, so the limit is derived from $\psi$ and never set by hand, as in the paper.
+\end{enumerate}
+
+\subsubsection{Algorithms}
+Mentioned in Section~\ref{subsec:proposed-solution} and from the original paper, there are $3$ main operations - build isolation tree (Algorithm~\ref{alg:itree} and~\ref{alg:buildtree}), build isolation forest (Algorithm~\ref{alg:iforest}), evaluate and sort the anomaly scores (Algorithm~\ref{alg:cn},~\ref{alg:pathlength}, and~\ref{alg:evaluate})
+
+\paragraph{Build Isolation Tree}
+\textsc{BuildITree} constructs an \texttt{IsolationTree} object by calling the recursive function \textsc{BuildNode}.
+
+\begin{algorithm}[htbp]
+\caption{\textsc{BuildNode}$(X, e, l)$ \hfill (\texttt{itree.py})}
+\label{alg:itree}
+\begin{algorithmic}[1]
+\Require data $X$ with $|X|$ rows and $d$ columns, current height $e$, height limit $l$, random generator
+\Ensure a node of an iTree
+\If{$e \ge l$ \textbf{or} $|X| \le 1$}
+    \State \Return \textsc{ExternalNode}$(|X|)$
+\EndIf
+\State $\mathbf{m} \gets$ column-wise minimum of $X$;\quad $\mathbf{M} \gets$ column-wise maximum of $X$
+\State $Q \gets \{\,j : m_j < M_j\,\}$ \Comment{attributes that can still be split}
+\If{$Q = \emptyset$}
+    \State \Return \textsc{ExternalNode}$(|X|)$
+\EndIf
+\State draw $q$ uniformly from $Q$;\quad draw $p$ uniformly from $[m_q, M_q)$
+\State $X_l \gets \{x \in X : x_q < p\}$;\quad $X_r \gets \{x \in X : x_q \ge p\}$
+\State \Return \textsc{InternalNode}$(\textsc{BuildNode}(X_l, e+1, l),\ \textsc{BuildNode}(X_r, e+1, l),\ q,\ p)$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[htbp]
+\caption{\textsc{BuildITree}$(X, l)$ \hfill (\texttt{itree.py})}
+\label{alg:buildtree}
+\begin{algorithmic}[1]
+\Require sub-sample $X$, height limit $l$, random generator
+\Ensure an isolation tree
+\State $root \gets \textsc{BuildNode}(X, 0, l)$ \Comment{start the recursion at height 0}
+\State \Return \textsc{IsolationTree}$(root, l)$ \Comment{store the root together with its height limit}
+\end{algorithmic}
+\end{algorithm}
+
+\textsc{BuildNode} has the stopping conditions mentioned in Section~\ref{subsubsec:itree} returning an \texttt{ExternalNode} object, and recursively expand both branches of the tree otherwise. The first and second conditions were implemented exact in line $1$-$3$. However, the third condition which is all points having the same values was implemented by checking whether all pairs of minimum and maximum values are equal, that is line $4$-$8$. This operation adds a factor of $m$ where $m$ is the number of attributes so the implementation costs $O(mt\psi\log\psi)$ instead of the paper's $O(t\psi\log\psi)$ for training.
+
+Another difference is that the split attribute $q$ is chosen from varied attributes (line $9$), whereas the original paper picks from all attributes. This explains the minimum and maximum calculation step above as drawing from the minimum and maximum guarantees that both children are non-empty, so every level makes progress. A global range, on the other hand, may often produce empty branches.
+
+\paragraph{Build Isolation Forest}
+The training stage of the iForest algorithm is basically constructing the Isolation Forest. An object \texttt{IsolationForest} consists of $t$ \texttt{IsolationTree}s.
+
+\begin{algorithm}[htbp]
+\caption{\textsc{TrainIForest}$(X, t, \psi)$ \hfill (\texttt{iforest.py})}
+\label{alg:iforest}
+\begin{algorithmic}[1]
+\Require data $X$ with $n$ rows, number of trees $t$, sub-sampling size $\psi$, random seed
+\Ensure an isolation forest
+\State $\psi \gets \min(\psi, n)$;\quad $l \gets \lceil \log_2 \psi \rceil$
+\State initialise a random generator with the seed
+\For{$i = 1$ \textbf{to} $t$}
+    \State $X' \gets$ $\psi$ rows of $X$ drawn without replacement
+    \State add \textsc{BuildITree}$(X', l)$ to the forest
+\EndFor
+\State \Return the forest
+\end{algorithmic}
+\end{algorithm}
+
+\textsc{TrainIForest} builds the forest given the sub-sampling size $\psi$ and $t$ by first calculating the height limit $l=\lfloor \log_2\psi \rfloor$ then calling \textsc{BuildITree} $t$ times on a randomly chosen sub-sample from the seed.
+
+\paragraph{Evaluate and Sort Anomaly Scores}
+As introduced in Section~\ref{subsubsec:anomaly-score}, a point whose path length is short is likely to be an anomaly. The path length of a given data point $x$ from an \texttt{IsolationTree} object $T$ can be calculated by recursively traverse through the tree until reaching an \texttt{ExternalNode} object.
+
+\begin{algorithm}[htbp]
+\caption{\textsc{PathLength}$(x, T, e)$ \hfill (\texttt{scoring.py})}
+\label{alg:pathlength}
+\begin{algorithmic}[1]
+\Require point $x$, node $T$ of an iTree, current path length $e$ (initially $0$)
+\Ensure path length $h(x)$
+\If{$T$ is an external node}
+    \State \Return $e + c(T.\text{size})$
+\EndIf
+\If{$x_{T.\text{split\_att}} < T.\text{split\_value}$}
+    \State \Return \textsc{PathLength}$(x, T.\text{left}, e+1)$
+\Else
+    \State \Return \textsc{PathLength}$(x, T.\text{right}, e+1)$
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+The anomaly score is normalized from the path length calculated above using the function below, which is basically $c(n)$ mentioned in Section~\ref{subsubsec:anomaly-score}.
+
+\begin{algorithm}[htbp]
+\caption{\textsc{c}$(n)$ \hfill (\texttt{scoring.py})}
+\label{alg:cn}
+\begin{algorithmic}[1]
+\Require number of points $n$
+\Ensure $c(n)$, the average path length of an unsuccessful search in a binary search tree
+\If{$n > 2$}
+    \State $H \gets \ln(n-1) + \gamma$ \Comment{$\gamma$: Euler's constant}
+    \State \Return $2H - 2(n-1)/n$
+\ElsIf{$n = 2$}
+    \State \Return $1$ \Comment{exact value; the approximation of $H$ is poor for small $n$}
+\Else
+    \State \Return $0$
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+Thus, the anomaly score of the data point $x$ is calculated from its average path length over all the trees in the forest. Then the average path length is normalized by Algorithm~\ref{alg:score} below.
+
+\begin{algorithm}[htbp]
+\caption{\textsc{AnomalyScore}$(\bar h, \psi)$ \hfill (\texttt{scoring.py})}
+\label{alg:score}
+\begin{algorithmic}[1]
+\Require $\bar h = E(h(x))$ over the trees, sub-sampling size $\psi$
+\Ensure anomaly score $s(x,\psi) \in (0,1]$
+\State $c_\psi \gets \textsc{c}(\psi)$
+\If{$c_\psi = 0$}
+    \State \Return $0.5$ \Comment{avoids division by zero when $\psi \le 1$}
+\EndIf
+\State \Return $2^{-\bar h / c_\psi}$
+\end{algorithmic}
+\end{algorithm}
+
+Note that when $c(\psi)=0$, indicating the sub-sample of at most one point, the score is set to $0.5$ to avoid zero division. However, this specification has not been mentioned in the original paper.
+
+\begin{algorithm}[htbp]
+\caption{\textsc{Evaluate}$(F, X)$ \hfill (\texttt{iforest.py})}
+\label{alg:evaluate}
+\begin{algorithmic}[1]
+\Require trained forest $F$ with $t$ trees and sub-sampling size $\psi$, data $X$
+\Ensure anomaly score of every row of $X$
+\For{each row $x$ of $X$}
+    \State $E(h(x)) \gets \frac{1}{t}\sum_{T \in F} \textsc{PathLength}(x, T.\text{root}, 0)$
+    \State $s(x) \gets \textsc{Score}(E(h(x)),\ \psi)$
+\EndFor
+\State \Return the scores $s$ \Comment{\texttt{top\_anomalies} sorts them in descending order}
+\end{algorithmic}
+\end{algorithm}
+Finally, all data points from the sample will have their scores calculated and sorted in descending order. The procedure is shown in Algorithm~\ref{alg:evaluate}.
+
+\subsubsection{Design rationale}
+\textbf{Random attribute and random split value.} Anomalies are ``few and different'', so a random cut separates them from the rest after fewer cuts than it takes for normal points. This needs no distance or density computation, which is where ORCA and LOF spend their time.
+
+\textbf{Split value drawn from the node's own range.} Drawing from the minimum and maximum of the data in the current node guarantees that, almost surely, both children are non-empty, so every level makes progress. A global range would often produce empty branches.
+
+\textbf{Height limit $\lceil\log_2\psi\rceil$.} This is approximately the average height of a tree, and the method only cares about points with shorter-than-average paths. Cutting trees there builds a partial model with at most $2\psi-1$ nodes. The adjustment $c(\text{size})$ in \texttt{path\_length} compensates for the part of the tree that was not built below an external node with more than one point.
+
+\textbf{Small sub-samples drawn without replacement.} A small sample removes the normal points around anomalies (swamping) and shrinks anomaly clusters (masking), and it keeps cost low. Drawing without replacement avoids creating duplicate points, which would look like artificially dense clusters.
+
+\textbf{Averaging over $t=100$ trees.} A single random tree has a high variance, and the average path length converges well before 100 trees in the paper.
+
+\textbf{Normalisation by $c(\psi)$.} Path lengths are compared with the average path length of an unsuccessful search in a binary search tree built on $\psi$ points. The score lies in $(0,1]$ and equals $0.5$ when $E(h(x))=c(\psi)$, whatever the sample size.
+
+\subsubsection{Effect of modifying or removing components}
+Table~\ref{tab:ablation} lists what is expected if a component is changed. The statements come from the paper's analysis and from the structure of the code.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Expected effect of changing a component.}
+\label{tab:ablation}
+\begin{tabular}{p{4.3cm} p{8.8cm}}
+\hline
+Change & Expected effect \\
+\hline
+No sub-sampling ($\psi=n$) & Swamping and masking return and cost grows with $n$. The paper reports on Mulcross that AUC falls from 0.91 with $\psi=128$ to 0.67 with the entire sample (Figure~4). \\
+Sampling with replacement & Duplicated points form artificial dense clusters, which increases masking. \\
+No height limit (full trees) & More memory ($2\psi-1$ nodes per tree) and more time, with little expected gain, because only short paths matter for ranking anomalies. \\
+No leaf adjustment $c(\text{size})$ & Every point stopped at the height limit gets the same path length $l$, whatever the number of points left in its leaf. Dense regions are no longer separated from isolated points at depth $l$, so the ranking among normal points loses resolution. \\
+Raw $E(h(x))$ instead of $s$, or $c(n)$ instead of $c(\psi)$ & AUC is unchanged, because $s$ is a monotone function of $E(h(x))$ and AUC depends only on the ranking. The score would lose its fixed meaning (for example, 0.5 as the ``no anomaly'' level). \\
+Split on constant attributes, or use a global range & Splits leave one child empty and add a level without separating anything, so paths of points in duplicate-heavy nodes become artificially long. \\
+Fewer trees & Higher variance of $E(h(x))$ and of the AUC from run to run; more trees cost time linearly. \\
+No fixed random seed & Runs cannot be repeated exactly; only the average over runs is meaningful. \\
+\hline
+\end{tabular}
+\end{table}
