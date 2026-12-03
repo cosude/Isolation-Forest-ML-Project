@@ -6,6 +6,7 @@ __pycache__/
 
 media/
 manim/media/
+manim/subtitles/
 partial_movie_files/
 *.mp4
 *.mkv

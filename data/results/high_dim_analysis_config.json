@@ -1,6 +1,6 @@
 {
-  "started_at": "2026-12-01T18:48:43",
-  "command": "/home/cuongnguyen/Isolation-Forest-ML-Project/src/experiments/high_dim_analysis.py",
+  "started_at": "2026-12-03T21:34:14",
+  "command": "D:\\OneDrive\\Desktop\\HCMUS-CNTT(TCTA)\\NAM-BA-(2026-2027)\\HK1\\ML\\project\\src\\experiments\\high_dim_analysis.py",
   "datasets": [
     "mammography",
     "annthyroid"
@@ -31,13 +31,13 @@
   "knn_k": 5,
   "max_samples": null,
   "output_prefix": "high_dim_analysis",
-  "output_dir": "/home/cuongnguyen/Isolation-Forest-ML-Project/data/results",
-  "python": "3.12.3",
+  "output_dir": "D:\\OneDrive\\Desktop\\HCMUS-CNTT(TCTA)\\NAM-BA-(2026-2027)\\HK1\\ML\\project\\data\\results",
+  "python": "3.14.0",
   "numpy": "2.5.5",
   "scikit_learn": "1.9.1",
-  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
-  "processor": "x86_64",
-  "cpu_count": 12,
+  "platform": "Windows-11-10.0.22631-SP0",
+  "processor": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+  "cpu_count": 16,
   "datasets_used": {
     "mammography": {
       "n": 11183,
@@ -54,5 +54,5 @@
       "anomalies": 534
     }
   },
-  "finished_at": "2026-12-01T18:54:31"
+  "finished_at": "2026-12-03T21:37:10"
 }

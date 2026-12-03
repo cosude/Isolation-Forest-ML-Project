@@ -1,11 +1,11 @@
 # Experiment 5.3: High-Dimensional Data Analysis (Kurtosis Subspace Selection)
 
-Generated on 2026-12-01T18:48:43 with 10 run(s) for randomized methods, `t=100`, `psi=256`, `d_noise=506` (noise seed `12345`), `knn_k=5`.
+Generated on 2026-12-03T21:34:14 with 10 run(s) for randomized methods, `t=100`, `psi=256`, `d_noise=506` (noise seed `12345`), `knn_k=5`.
 
 ## Key Findings
 
-- **Mammography**: clean iForest AUC = 0.8598 (0.309 s); peak Kurtosis iForest at k=2: AUC = 0.8457 (1.461 s); unreduced k=512: AUC = 0.5360 (2.399 s); noisy kNN AUC = 0.7948 (2.587 s).
-- **Annthyroid**: clean iForest AUC = 0.8118 (0.323 s); peak Kurtosis iForest at k=2: AUC = 0.9617 (1.327 s); unreduced k=512: AUC = 0.5389 (2.078 s); noisy kNN AUC = 0.5256 (1.231 s).
+- **Mammography**: clean iForest AUC = 0.8598 (0.235 s); peak Kurtosis iForest at k=2: AUC = 0.8457 (0.686 s); unreduced k=512: AUC = 0.5360 (1.154 s); noisy kNN AUC = 0.7948 (0.641 s).
+- **Annthyroid**: clean iForest AUC = 0.8118 (0.212 s); peak Kurtosis iForest at k=2: AUC = 0.9617 (0.647 s); unreduced k=512: AUC = 0.5389 (1.115 s); noisy kNN AUC = 0.5256 (0.354 s).
 
 ## AUC Comparison
 
@@ -40,27 +40,27 @@ Generated on 2026-12-01T18:48:43 with 10 run(s) for randomized methods, `t=100`,
 
 | Dataset | Method | Subspace (k) | Train + Selection (s) | Evaluation (s) | Total (s) |
 |---|---|---:|---:|---:|---:|
-| Mammography | iForest (clean original) | - | 0.1873 | 0.1222 | 0.3095 |
-| Mammography | iForest + Kurtosis (noisy) | 2 | 1.2511 | 0.2098 | 1.4610 |
-| Mammography | iForest + Kurtosis (noisy) | 4 | 1.2467 | 0.2064 | 1.4531 |
-| Mammography | iForest + Kurtosis (noisy) | 6 | 1.2836 | 0.2366 | 1.5202 |
-| Mammography | iForest + Kurtosis (noisy) | 8 | 1.3175 | 0.2626 | 1.5801 |
-| Mammography | iForest + Kurtosis (noisy) | 16 | 1.3717 | 0.2888 | 1.6605 |
-| Mammography | iForest + Kurtosis (noisy) | 32 | 1.3939 | 0.3004 | 1.6943 |
-| Mammography | iForest + Kurtosis (noisy) | 64 | 1.4469 | 0.3137 | 1.7606 |
-| Mammography | iForest + Kurtosis (noisy) | 128 | 1.6505 | 0.3140 | 1.9645 |
-| Mammography | iForest + Kurtosis (noisy) | 256 | 1.7951 | 0.3318 | 2.1268 |
-| Mammography | iForest + Kurtosis (noisy) | 512 | 2.0659 | 0.3336 | 2.3994 |
-| Mammography | kNN distance (noisy, ORCA substitute) | - | 0.0039 | 2.5835 | 2.5874 |
-| Annthyroid | iForest (clean original) | - | 0.2179 | 0.1055 | 0.3233 |
-| Annthyroid | iForest + Kurtosis (noisy) | 2 | 1.1553 | 0.1723 | 1.3275 |
-| Annthyroid | iForest + Kurtosis (noisy) | 4 | 1.1739 | 0.1744 | 1.3484 |
-| Annthyroid | iForest + Kurtosis (noisy) | 6 | 1.1982 | 0.1893 | 1.3875 |
-| Annthyroid | iForest + Kurtosis (noisy) | 8 | 1.2205 | 0.2013 | 1.4218 |
-| Annthyroid | iForest + Kurtosis (noisy) | 16 | 1.3053 | 0.2277 | 1.5330 |
-| Annthyroid | iForest + Kurtosis (noisy) | 32 | 1.3237 | 0.2163 | 1.5400 |
-| Annthyroid | iForest + Kurtosis (noisy) | 64 | 1.3675 | 0.2317 | 1.5992 |
-| Annthyroid | iForest + Kurtosis (noisy) | 128 | 1.5909 | 0.2425 | 1.8333 |
-| Annthyroid | iForest + Kurtosis (noisy) | 256 | 1.6558 | 0.2361 | 1.8920 |
-| Annthyroid | iForest + Kurtosis (noisy) | 512 | 1.8297 | 0.2483 | 2.0780 |
-| Annthyroid | kNN distance (noisy, ORCA substitute) | - | 0.0026 | 1.2286 | 1.2312 |
+| Mammography | iForest (clean original) | - | 0.1339 | 0.1013 | 0.2352 |
+| Mammography | iForest + Kurtosis (noisy) | 2 | 0.5363 | 0.1496 | 0.6858 |
+| Mammography | iForest + Kurtosis (noisy) | 4 | 0.5088 | 0.1428 | 0.6516 |
+| Mammography | iForest + Kurtosis (noisy) | 6 | 0.5448 | 0.1637 | 0.7085 |
+| Mammography | iForest + Kurtosis (noisy) | 8 | 0.5668 | 0.1776 | 0.7444 |
+| Mammography | iForest + Kurtosis (noisy) | 16 | 0.6355 | 0.2074 | 0.8429 |
+| Mammography | iForest + Kurtosis (noisy) | 32 | 0.6922 | 0.2429 | 0.9352 |
+| Mammography | iForest + Kurtosis (noisy) | 64 | 0.7943 | 0.2866 | 1.0809 |
+| Mammography | iForest + Kurtosis (noisy) | 128 | 0.7605 | 0.2538 | 1.0143 |
+| Mammography | iForest + Kurtosis (noisy) | 256 | 0.7651 | 0.2370 | 1.0021 |
+| Mammography | iForest + Kurtosis (noisy) | 512 | 0.9228 | 0.2314 | 1.1542 |
+| Mammography | kNN distance (noisy, ORCA substitute) | - | 0.0052 | 0.6362 | 0.6414 |
+| Annthyroid | iForest (clean original) | - | 0.1316 | 0.0808 | 0.2124 |
+| Annthyroid | iForest + Kurtosis (noisy) | 2 | 0.5387 | 0.1086 | 0.6472 |
+| Annthyroid | iForest + Kurtosis (noisy) | 4 | 0.6268 | 0.1229 | 0.7497 |
+| Annthyroid | iForest + Kurtosis (noisy) | 6 | 0.6680 | 0.1312 | 0.7991 |
+| Annthyroid | iForest + Kurtosis (noisy) | 8 | 0.5649 | 0.1194 | 0.6843 |
+| Annthyroid | iForest + Kurtosis (noisy) | 16 | 0.6015 | 0.1416 | 0.7431 |
+| Annthyroid | iForest + Kurtosis (noisy) | 32 | 0.6554 | 0.1583 | 0.8137 |
+| Annthyroid | iForest + Kurtosis (noisy) | 64 | 0.6624 | 0.1635 | 0.8259 |
+| Annthyroid | iForest + Kurtosis (noisy) | 128 | 0.7058 | 0.1715 | 0.8773 |
+| Annthyroid | iForest + Kurtosis (noisy) | 256 | 0.7459 | 0.1728 | 0.9187 |
+| Annthyroid | iForest + Kurtosis (noisy) | 512 | 0.9304 | 0.1843 | 1.1146 |
+| Annthyroid | kNN distance (noisy, ORCA substitute) | - | 0.0035 | 0.3508 | 0.3543 |
