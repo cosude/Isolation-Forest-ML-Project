@@ -1,0 +1,49 @@
+% !TEX root = Report.tex
+% ============================================================
+% 2.1.1 Scope and scale
+% (content only -- the \subsubsection heading lives in Report.tex)
+% ============================================================
+
+\paragraph{Reproduction scope.}
+We adopt a core reproduction centred on the benchmark comparison in
+Section~5.1 of Liu et al.~\cite{liu2008isolation}. Its purpose is to check
+whether our iForest implementation achieves competitive anomaly rankings
+and low processing times across datasets of different sizes. We compare it
+with $k$-nearest neighbours (the distance-based substitute for ORCA), LOF,
+and unsupervised Random Forest proximity. We also run scikit-learn's iForest
+as an implementation cross-check. A supplementary analysis based on
+Section~5.3 examines how irrelevant attributes affect iForest and how much
+per-tree attribute selection can recover its ranking quality. This scope
+preserves the main cross-dataset comparison and tests one limitation of
+random attribute selection under controlled conditions.
+
+\paragraph{Scale of the benchmark comparison.}
+The comparison uses all rows of the 12 prepared datasets in
+Table~\ref{tab:data-compare}, ranging from 351 instances for Ionosphere to
+567{,}498 for Http. The two iForest implementations use the paper's standard
+configuration of $t=100$ trees and $\psi=256$ instances per tree. Each method
+is fitted and scored on the same prepared dataset, with the anomaly labels
+used to compute ROC-AUC. Each randomised method is run 10 times with seeds
+42--51 to account for run-to-run variation. The deterministic $k$-NN and LOF
+baselines are run once per dataset with $k=5$ and $k=10$, respectively. The
+100-tree Random Forest proximity baseline is restricted to the four datasets
+with $n \leq 1{,}000$ because its proximity matrix requires $O(n^2)$ memory.
+Processing time covers fitting and scoring and is measured on the same
+machine for all methods in this comparison.
+
+\paragraph{Scale of the supplementary analysis.}
+We retain all 11{,}183 Mammography instances and all 7{,}200 Annthyroid
+instances. For each dataset, we append 506 attributes drawn uniformly from
+$[0,1]$ to the six original attributes. The resulting 512-attribute matrix
+is kept fixed across runs using noise seed 12{,}345. Each iTree ranks
+attributes by kurtosis on its own sub-sample and is built using the
+highest-ranked attributes. We consider subspace sizes
+$2,4,6,8,16,32,64,128,256,512$, with $t=100$, $\psi=256$, and seeds 42--51
+for each iForest configuration. The comparison also includes iForest on
+the original six attributes and one $k$-NN run on the augmented data.
+For each seed, we measure the AUC change when restricting each tree's
+subspace from 512 to six attributes and compare the six-attribute result
+with iForest on the original data. Matching the number of retained
+attributes to the original dimensionality gives both datasets a common
+comparison point. We include feature selection in the processing time
+to capture its cost.
