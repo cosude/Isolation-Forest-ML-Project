@@ -1,0 +1,22 @@
+{
+  "datasets_used": {
+    "http": {
+      "n": 567498,
+      "d": 3,
+      "anomalies": 2211
+    },
+    "forestcover": {
+      "n": 286048,
+      "d": 10,
+      "anomalies": 2747
+    }
+  },
+  "runs": 10,
+  "seed": 42,
+  "trees": 100,
+  "test_size": 0.5,
+  "split_strategy": "stratified random holdout",
+  "python": "3.14.4",
+  "numpy": "2.3.5",
+  "scikit_learn": "1.7.2"
+}
