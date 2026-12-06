@@ -16,7 +16,7 @@
   "trees": 100,
   "test_size": 0.5,
   "split_strategy": "stratified random holdout",
-  "python": "3.14.4",
-  "numpy": "2.3.5",
-  "scikit_learn": "1.7.2"
+  "python": "3.14.0",
+  "numpy": "2.5.5",
+  "scikit_learn": "1.9.1"
 }
