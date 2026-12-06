@@ -1,6 +1,6 @@
 {
-  "started_at": "2026-11-30T18:43:29",
-  "command": "C:\\Users\\PC\\Desktop\\CODE\\Intro2ML\\Isolation-Forest-ML-Project\\src\\experiments\\efficiency_analysis.py",
+  "started_at": "2026-12-06T19:15:37",
+  "command": "D:\\OneDrive\\Desktop\\HCMUS-CNTT(TCTA)\\NAM-BA-(2026-2027)\\HK1\\ML\\project\\src\\experiments\\efficiency_analysis.py",
   "datasets": [
     "http",
     "forestcover"
@@ -35,12 +35,12 @@
     16384,
     32768
   ],
-  "python": "3.13.5",
-  "numpy": "2.3.3",
-  "scikit_learn": "1.8.0",
-  "platform": "Windows-11-10.0.26300-SP0",
-  "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
-  "cpu_count": 18,
+  "python": "3.14.0",
+  "numpy": "2.5.5",
+  "scikit_learn": "1.9.1",
+  "platform": "Windows-11-10.0.22631-SP0",
+  "processor": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+  "cpu_count": 16,
   "datasets_used": {
     "http": {
       "n": 567498,
@@ -53,5 +53,5 @@
       "anomalies": 2747
     }
   },
-  "finished_at": "2026-11-30T19:23:22"
+  "finished_at": "2026-12-06T19:32:02"
 }
