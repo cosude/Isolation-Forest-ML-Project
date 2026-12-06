@@ -8,8 +8,9 @@ cd "$(dirname "$0")"
 CHAPTERS=(
   "ch1_anomaly_problem.py:Ch1AnomalyProblem"
   "ch2_common_methods.py:Ch2CommonMethods"
-  # "ch3_iforest_idea.py:Ch3IForestIdea"
-  # "ch4_iforest_details.py:Ch4IForestDetails"
+  "ch3_isolating_anomalies.py:Ch3IsolatingAnomalies"
+  "ch4_anomaly_score.py:Ch4AnomalyScore"
+  "ch5_isolation_forest.py:Ch5IsolationForest"
 )
 
 if [ "$1" = "final" ]; then Q=h; DIR=1080p60; else Q=l; DIR=480p15; fi

@@ -1,0 +1,5 @@
+file 'D:/OneDrive/Desktop/HCMUS-CNTT(TCTA)/NAM-BA-(2026-2027)/HK1/ML/project/manim/media/videos/ch1_anomaly_problem/1080p60/Ch1AnomalyProblem.mp4'
+file 'D:/OneDrive/Desktop/HCMUS-CNTT(TCTA)/NAM-BA-(2026-2027)/HK1/ML/project/manim/media/videos/ch2_common_methods/1080p60/Ch2CommonMethods.mp4'
+file 'D:/OneDrive/Desktop/HCMUS-CNTT(TCTA)/NAM-BA-(2026-2027)/HK1/ML/project/manim/media/videos/ch3_isolating_anomalies/1080p60/Ch3IsolatingAnomalies.mp4'
+file 'D:/OneDrive/Desktop/HCMUS-CNTT(TCTA)/NAM-BA-(2026-2027)/HK1/ML/project/manim/media/videos/ch4_anomaly_score/1080p60/Ch4AnomalyScore.mp4'
+file 'D:/OneDrive/Desktop/HCMUS-CNTT(TCTA)/NAM-BA-(2026-2027)/HK1/ML/project/manim/media/videos/ch5_isolation_forest/1080p60/Ch5IsolationForest.mp4'
