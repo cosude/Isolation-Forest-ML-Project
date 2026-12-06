@@ -1,0 +1,63 @@
+% !TEX root = Report.tex
+% ============================================================
+% 1.6 Connections to machine learning concepts
+% (content only -- the \subsection heading lives in Report.tex)
+% ============================================================
+
+\paragraph{Decision trees and split criteria.}
+Both a decision tree and an iTree partition the feature space recursively.
+In the ID3 exercise from Lab~4, each split is chosen greedily to maximise
+information gain~\cite{quinlan1986induction}. Given the class label $Y$ and the
+branch $B$ assigned by a candidate split, the gain is the reduction in label
+entropy at that node,
+\[
+    \mathrm{IG} = H(Y) - H(Y \mid B).
+\]
+The labels guide the partition so that the leaf can predict a class.
+An iTree draws both the attribute $q$ and the threshold $p$ at random, with $p$
+drawn from the range of the selected attribute within the current node. This
+rule works on unlabelled data and makes the depth reached by $x$ a measure of
+how easily the splits separate it. The leaf stores the number of training
+instances that reached it, which contributes to the path-length correction
+described in Section~\ref{subsubsec:paper-iforest}~\cite{liu2008isolation}.
+
+\paragraph{Ensemble learning and variance.}
+Classical bagging trains models on bootstrap samples drawn with replacement
+and combines their predictions~\cite{breiman1996bagging}. iForest applies the
+same principle of aggregation to path lengths. It draws a sub-sample of size
+$\psi$ without replacement for each tree and randomises the splits within each
+tree. For a fixed training set $X$ and query $x$, let $h_i(x)$ be the corrected
+path length in tree $i$ and $\sigma_x^2$ its variance over the random construction
+of one tree. With independent tree construction, the variance of the mean
+is
+\[
+    \mathrm{Var}\!\left(\frac{1}{t}\sum_{i=1}^{t} h_i(x)\,\middle|\,X\right)
+    = \frac{\sigma_x^2}{t}.
+\]
+More trees therefore reduce variation due to a particular sub-sample or split
+sequence. The anomaly score is computed from the mean path length. Figure~5
+of the paper shows that AUC stabilises at a small $t$ on Arrhythmia and
+Satellite~\cite{liu2008isolation}.
+
+\paragraph{Model complexity and sub-sampling.}
+A depth limit controls the complexity of a decision tree by restricting the
+number of splits along a path. In iForest, the limit
+$l = \lceil \log_2 \psi \rceil$ also focuses computation on the early splits
+where anomalies tend to be isolated. The sub-sampling size $\psi$ controls both
+this limit and how much of the training data each tree sees. A small $\psi$ can
+reduce masking. It can also leave a rare normal group under-represented and make
+its members easier to isolate. A larger $\psi$ gives each tree a better chance
+of sampling such groups and raises the cost per tree. The paper examines how
+these changes affect AUC and processing time in Section~5.2~\cite{liu2008isolation}.
+
+\paragraph{Ranking metrics and held-out evaluation.}
+ROC-AUC evaluates how well the model orders anomalies above normal instances
+over all thresholds. For a fixed $\psi > 1$, the score $s(x,\psi)$ decreases
+strictly with the mean path length. Ranking by decreasing score therefore
+yields the same AUC as ranking by increasing mean path length, including ties.
+Section~5.4 of the paper applies train--test separation to a novelty detection
+setting. In the normal-only condition, labels identify the rows to retain in the
+training set. iForest then fits the model using feature values alone. The
+held-out set contains both classes, so AUC measures how well the model ranks
+unseen anomalies above unseen normal instances. The authors average AUC over
+ten random splits (Table~\ref{tab:oer-normal})~\cite{liu2008isolation}.

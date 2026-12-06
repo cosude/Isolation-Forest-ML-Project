@@ -1,0 +1,46 @@
+% !TEX root = Report.tex
+% ============================================================
+% 1.3 Main contributions
+% (content only -- the \subsection heading lives in Report.tex)
+% ============================================================
+
+\paragraph{Theoretical contribution.}
+Liu et al.\ introduce ease of isolation as a signal for anomaly detection.
+As summarised in Table~\ref{tab:related-work}, profile-based methods score
+deviations from a model of normal data, ORCA uses nearest-neighbour distances,
+and LOF compares local densities. iForest measures how many random splits are
+needed to separate an instance from the rest. An instance with distinctive
+attribute values has more opportunities to fall into a small branch near the
+root. If that branch contains a rare group, few instances remain to be separated.
+Averaging path lengths across trees turns this tendency into a ranking signal.
+Section~2 of the paper uses $c(n)$, the expected path length of an
+unsuccessful search in a binary search tree of size $n$, as a reference for
+normalising the mean path length. The resulting score is $0.5$ at the reference
+length and increases as the path becomes shorter~\cite{liu2008isolation}.
+
+\paragraph{Technical contribution.}
+The Random Forest method in the comparison trains trees to distinguish real
+from synthetic instances and scores outliers using pairwise leaf
+proximities~\cite{shi2006unsupervised}. iForest builds each iTree using random
+splits on a sub-sample of size $\psi$ and caps its depth at
+$l = \lceil \log_2 \psi \rceil$. The tree keeps the split rules and the
+number of training instances in each leaf, which is used to estimate the
+remaining path when a leaf contains several instances. This partial model
+retains the early splits that isolate unusual points and gives the forest an
+$O(t\psi)$ storage bound for $t$ trees. Small sub-samples can also thin dense
+anomaly clusters and reduce interference from nearby normal points, mitigating
+masking and swamping, respectively (Sections~3--4 of the
+paper~\cite{liu2008isolation}).
+
+\paragraph{Empirical contribution.}
+The authors compared iForest with ORCA, LOF, and Random Forests on 11 real
+datasets and one synthetic dataset using both AUC and processing time. On all
+eight datasets with more than 1{,}000 instances, iForest achieved higher AUC
+and shorter processing time than ORCA. In a separate Mulcross experiment,
+the authors varied the amount of data per tree with iForest as the detector.
+AUC rose from $0.67$ with all 4{,}096 instances to $0.91$ with sub-samples of
+size 128, illustrating the benefit of sub-sampling for the anomaly clusters
+in that example. The paper also varies $t$ and $\psi$, tests per-tree attribute
+selection by kurtosis after adding irrelevant attributes, and evaluates
+detection on unseen instances after training on normal data only (Figure~4
+and Section~5 of the paper~\cite{liu2008isolation}).
