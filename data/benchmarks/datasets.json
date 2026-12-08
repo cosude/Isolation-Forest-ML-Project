@@ -1,0 +1,144 @@
+{
+  "http": {
+    "source": "ADBench (Classical)",
+    "url": "https://raw.githubusercontent.com/Minqi824/ADBench/3dac8221081e190f157d78e93bfa8867f90d0965/adbench/datasets/Classical/16_http.npz",
+    "raw_sha256": "9d98710091551587f4740cfc851a6b064fff6319a337c2dc77ee6da4bcc2e02c",
+    "file": "http.npz",
+    "n": 567498,
+    "d": 3,
+    "anomalies": 2211,
+    "anomaly_ratio": 0.003896048972859816,
+    "content_sha256": "948f099f1b126b74acaaab14cfce8bdbf452108aa634563b22b4fcb5970585ad"
+  },
+  "forestcover": {
+    "source": "ADBench (Classical)",
+    "url": "https://raw.githubusercontent.com/Minqi824/ADBench/3dac8221081e190f157d78e93bfa8867f90d0965/adbench/datasets/Classical/10_cover.npz",
+    "raw_sha256": "945a097c3542ae81a551bf1c06dcad78a755d94f84fcaf1d60687e42d1a656df",
+    "file": "forestcover.npz",
+    "n": 286048,
+    "d": 10,
+    "anomalies": 2747,
+    "anomaly_ratio": 0.009603283365029646,
+    "content_sha256": "d73ccba360f2f335a31386f7b59244ec89757eea80855e709a06920147a01bae"
+  },
+  "mulcross": {
+    "source": "OpenML",
+    "url": "https://www.openml.org/d/40897",
+    "anomaly_label": "Anomaly",
+    "file": "mulcross.npz",
+    "n": 262144,
+    "d": 4,
+    "anomalies": 26214,
+    "anomaly_ratio": 0.09999847412109375,
+    "content_sha256": "5cba83b10f22fe918cb24c873418e56d42323b8ce3d9b6755047180dba067e81"
+  },
+  "smtp": {
+    "source": "ADBench (Classical)",
+    "url": "https://raw.githubusercontent.com/Minqi824/ADBench/3dac8221081e190f157d78e93bfa8867f90d0965/adbench/datasets/Classical/34_smtp.npz",
+    "raw_sha256": "d2569fc9bc12115419e3f5b37d19921e10e6c26e5ad1e61064cfb0fbc402dfdd",
+    "file": "smtp.npz",
+    "n": 95156,
+    "d": 3,
+    "anomalies": 30,
+    "anomaly_ratio": 0.0003152717642607928,
+    "content_sha256": "ff6e362e01df518025603665f93bb15498a16dd6504f07dcb361e71adeb6e08b"
+  },
+  "shuttle": {
+    "source": "ADBench (Classical)",
+    "url": "https://raw.githubusercontent.com/Minqi824/ADBench/3dac8221081e190f157d78e93bfa8867f90d0965/adbench/datasets/Classical/32_shuttle.npz",
+    "raw_sha256": "26900b0f6be45d9ddb7a402c9b2f956ceda42d23a8ca4cf4406b8bc1352823d1",
+    "file": "shuttle.npz",
+    "n": 49097,
+    "d": 9,
+    "anomalies": 3511,
+    "anomaly_ratio": 0.0715114976475141,
+    "content_sha256": "44a39e1f88085518f2484e527cc567cbcfd64e98a51a6bd2da96a94fe3d0e7a5"
+  },
+  "mammography": {
+    "source": "ADBench (Classical)",
+    "url": "https://raw.githubusercontent.com/Minqi824/ADBench/3dac8221081e190f157d78e93bfa8867f90d0965/adbench/datasets/Classical/23_mammography.npz",
+    "raw_sha256": "a0308ac9712d78321073b1c2dc98dc37665c0f35c1cc33019416fe8f8d7de7ea",
+    "file": "mammography.npz",
+    "n": 11183,
+    "d": 6,
+    "anomalies": 260,
+    "anomaly_ratio": 0.023249575248144506,
+    "content_sha256": "e8c787878b1bd9e4a5e3f8b4bfc2fa36874fb0d274ca67827839f4ec4b820788"
+  },
+  "annthyroid": {
+    "source": "ADBench (Classical)",
+    "url": "https://raw.githubusercontent.com/Minqi824/ADBench/3dac8221081e190f157d78e93bfa8867f90d0965/adbench/datasets/Classical/2_annthyroid.npz",
+    "raw_sha256": "e738f7c58a8740d2c4aac4c71ff49ce5e1d1aa16f44178135fc9c09df05fad1b",
+    "file": "annthyroid.npz",
+    "n": 7200,
+    "d": 6,
+    "anomalies": 534,
+    "anomaly_ratio": 0.07416666666666667,
+    "content_sha256": "556bba1a3c0ce2c1ffc39236f0122974a052cd38c063507b2a596c2146f65232"
+  },
+  "satellite": {
+    "source": "ADBench (Classical)",
+    "url": "https://raw.githubusercontent.com/Minqi824/ADBench/3dac8221081e190f157d78e93bfa8867f90d0965/adbench/datasets/Classical/30_satellite.npz",
+    "raw_sha256": "1f048f5686f1b8c16a227fdfa3c81a62cd9a92715714a6b24c69b1c5ad96b46e",
+    "file": "satellite.npz",
+    "n": 6435,
+    "d": 36,
+    "anomalies": 2036,
+    "anomaly_ratio": 0.3163947163947164,
+    "content_sha256": "fbd11420032ca9712d9d6e04298037afdf02349cd0c01b819c8afda64de509a3"
+  },
+  "pima": {
+    "source": "ADBench (Classical)",
+    "url": "https://raw.githubusercontent.com/Minqi824/ADBench/3dac8221081e190f157d78e93bfa8867f90d0965/adbench/datasets/Classical/29_Pima.npz",
+    "raw_sha256": "215454bb263a2f040945c9ea7bd7f06f1e89a61a3143bdb6f196e3887e801a7d",
+    "file": "pima.npz",
+    "n": 768,
+    "d": 8,
+    "anomalies": 268,
+    "anomaly_ratio": 0.3489583333333333,
+    "content_sha256": "d43a44b5d8a02e51ede85f1bc8cdb0fac58abee5b49bba69a87e36ca9f309385"
+  },
+  "breastw": {
+    "source": "ADBench (Classical)",
+    "url": "https://raw.githubusercontent.com/Minqi824/ADBench/3dac8221081e190f157d78e93bfa8867f90d0965/adbench/datasets/Classical/4_breastw.npz",
+    "raw_sha256": "4f37ce07dbc25ddad8178fdc6d664ab46d2d0000ee28c2787c3c7ff3c03ef9f6",
+    "file": "breastw.npz",
+    "n": 683,
+    "d": 9,
+    "anomalies": 239,
+    "anomaly_ratio": 0.34992679355783307,
+    "content_sha256": "8fc5f0cd659722d1800739e16aa2c764d79a425ae43531c76a1a807b49d19ac9"
+  },
+  "arrhythmia": {
+    "source": "OpenML",
+    "url": "https://www.openml.org/d/5",
+    "removed_attributes_with_missing_values": 5,
+    "anomaly_classes": [
+      "3",
+      "4",
+      "5",
+      "7",
+      "8",
+      "9",
+      "14",
+      "15"
+    ],
+    "file": "arrhythmia.npz",
+    "n": 452,
+    "d": 274,
+    "anomalies": 66,
+    "anomaly_ratio": 0.14601769911504425,
+    "content_sha256": "3ec97ecf0b9e8e6db7efb27a897f292a59e34812f18f31e1d69c6627e84d850a"
+  },
+  "ionosphere": {
+    "source": "ADBench (Classical)",
+    "url": "https://raw.githubusercontent.com/Minqi824/ADBench/3dac8221081e190f157d78e93bfa8867f90d0965/adbench/datasets/Classical/18_Ionosphere.npz",
+    "raw_sha256": "bca46cb0cfd1bf9ddef6cde5ad2215d54fb0189508d0d4c4eb98e788cad69001",
+    "file": "ionosphere.npz",
+    "n": 351,
+    "d": 32,
+    "anomalies": 126,
+    "anomaly_ratio": 0.358974358974359,
+    "content_sha256": "2b7792cd853640f264201f69cc5a0ff771c8d44da1ea1015cfbb22dd566f8ac7"
+  }
+}

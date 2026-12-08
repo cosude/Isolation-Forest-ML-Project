@@ -1,0 +1,27 @@
+{
+  "started_at": "2026-12-08T13:06:09",
+  "finished_at": "2026-12-08T13:08:55",
+  "tree_datasets": [
+    "arrhythmia",
+    "satellite"
+  ],
+  "knn_datasets": [
+    "http",
+    "mulcross"
+  ],
+  "knn_k": [
+    5,
+    150
+  ],
+  "trees": 100,
+  "psi": 256,
+  "runs": 10,
+  "seed": 42,
+  "tolerance": 0.01,
+  "python": "3.13.5",
+  "numpy": "2.4.3",
+  "scikit_learn": "1.9.1",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "processor": "Intel64 Family 6 Model 78 Stepping 3, GenuineIntel",
+  "cpu_count": 4
+}

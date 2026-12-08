@@ -1,4 +1,4 @@
-This subsection places the results of our reproduction next to the values reported by Liu et al.~\cite{liu2008isolation}. All experiments were run with the scripts in \texttt{src/experiments/} on the laptop described in the environment configuration. Randomized methods were run 10 times (seeds 42 to 51) unless stated otherwise, and we report the mean and the standard deviation. The paper reports single values rounded to two decimals, so differences below 0.005 are within its rounding. Relative differences are computed as (ours $-$ paper) / paper. The additional checks cited below are produced by \texttt{src/experiments/deviation\_checks.py} and stored in \texttt{data/results/deviation\_checks.md}.
+This subsection places the results of our reproduction next to the values reported by Liu et al.~\cite{liu2008isolation}. The four experiments were run with the scripts in \texttt{src/experiments/} on the laptop described in the environment configuration. Randomized methods were run 10 times (seeds 42 to 51) unless stated otherwise, and we report the mean and the standard deviation. The paper reports single values rounded to two decimals, so differences below 0.005 are within its rounding. Relative differences are computed as (ours $-$ paper) / paper. The additional checks cited below are produced by \texttt{src/experiments/deviation\_checks.py} and stored in \texttt{data/results/deviation\_checks.md}.
 
 \subsubsection{Comparison with ORCA, LOF and RF}
 
@@ -35,6 +35,23 @@ Ionosphere & 0.849 $\pm$ 0.004 & 0.85 & $-0.1$ & 0.926 & 0.92 & 0.899 & 0.89 & 0
 \paragraph{kNN and ORCA.} The kNN score, our substitute for ORCA, is within 0.02 of ORCA on five datasets (ForestCover, Satellite, Breastw, Arrhythmia and Ionosphere) and differs by 0.06 to 0.33 on the other seven. Three factors account for most of the gap. First, ORCA reports only the top $N = n/8$ candidates, and the paper does not state how the remaining instances are ranked when AUC is computed, whereas our score ranks all $n$ instances. Second, the paper mentions ORCA's pre-processing step \texttt{dprep} without describing it, so the attribute scaling behind its distances is unknown. Scaling matters: after min-max or z-score scaling, kNN reaches 0.711 on Pima, equal to ORCA's 0.71, and falls from 0.698 to 0.63 on Shuttle, closer to ORCA's 0.60. No single choice fits every dataset, since the same scaling moves ForestCover from 0.832 to 0.78--0.79. Third, Http and Mulcross contain dense clusters of anomalies, and both distance-based methods fail on them: ORCA obtains 0.36 and 0.33, and kNN 0.230 and 0.002. An AUC of 0.002 means that the ranking is almost fully inverted. Anomalies inside a dense cluster have five very close neighbours, so they receive the smallest kNN distances in the data. The paper attributes the failure of ORCA to anomaly clusters larger than $k$ (masking), and our exact kNN score shows the same effect more strongly.
 
 \paragraph{LOF and RF.} LOF matches the paper within 0.01 on seven of the eight datasets where the paper reports a value. The exception is Breastw (0.421 against 0.37). Its attributes are integers from 1 to 10, and 280 of its 683 rows belong to groups of identical rows. Identical points have a $k$-distance of zero, so LOF values on this dataset depend on how an implementation treats duplicates. On the four largest datasets, where the paper gives no LOF result because the computation did not finish, LOF now completes in under 7 seconds, but its AUC (0.36 on Http, 0.57 on ForestCover, 0.58 on Mulcross and 0.49 on Smtp) is far below that of iForest. RF agrees with the paper on Breastw and Arrhythmia (within 0.003) and is higher on Pima ($+0.032$) and Ionosphere ($+0.020$). The paper does not report the size of the synthetic data or the outlier measure computed from the proximity matrix, and both affect the result.
+
+\paragraph{Number of trees and neighbourhood size.} The paper adds two checks to Experiment~5.1, which we ran with \texttt{src/experiments/compare\_methods\_extra.py}. First, Figure~5 of the paper shows that the AUC of iForest on Arrhythmia and Satellite converges at a small number of trees. Table~\ref{tab:res-trees} gives our AUC after the first $t$ trees of each forest, over the same 10 seeds as Table~\ref{tab:res-auc}; at $t = 100$ it equals the values reported there. The mean AUC stays within 0.01 of its 100-tree value from $t = 8$ on Satellite and from $t = 36$ on Arrhythmia, which confirms the paper's observation. More trees mainly reduce the variation between runs: between $t = 10$ and $t = 100$, the standard deviation falls from 0.025 to 0.011 on Arrhythmia and from 0.046 to 0.015 on Satellite, an effect that a single run, as in the paper, cannot show. Second, the paper reports that ORCA with $k = 150$ performs about as poorly as with $k = 5$ on Http and Mulcross. With $k = 150$, our kNN falls from 0.230 to 0.056 on Http and from 0.002 to 0.000 on Mulcross, and its running time on Http grows about four times. Mulcross has 26,214 anomalies in two clusters, so at least one cluster holds more than 13,000 points, far more than 150. A larger neighbourhood therefore still lies inside the cluster, while the average distance of normal points to their neighbours grows, which inverts the ranking further. This supports the paper's conclusion that a larger $k$ does not solve masking. These two checks were run on a different laptop from the main experiments, so their times are compared only with each other.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{AUC of iForest after the first $t$ trees of each forest (mean $\pm$ standard deviation over 10 runs, $\psi = 256$), corresponding to Figure~5 of the paper.}
+\label{tab:res-trees}
+\begin{tabular}{l ccccc}
+\toprule
+Dataset & $t = 1$ & $t = 5$ & $t = 10$ & $t = 50$ & $t = 100$ \\
+\midrule
+Arrhythmia & 0.634 $\pm$ 0.070 & 0.757 $\pm$ 0.037 & 0.791 $\pm$ 0.025 & 0.807 $\pm$ 0.012 & 0.809 $\pm$ 0.011 \\
+Satellite & 0.626 $\pm$ 0.085 & 0.679 $\pm$ 0.059 & 0.706 $\pm$ 0.046 & 0.709 $\pm$ 0.026 & 0.708 $\pm$ 0.015 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{table}[htbp]
 \centering
@@ -193,7 +210,8 @@ Claim of the paper & Our result & Outcome \\
 \midrule
 AUC of iForest on the 12 benchmarks & Within 0.01 on 11 datasets; Smtp $+0.025$ & Reproduced \\
 iForest is more accurate than ORCA on all datasets with $n > 1000$ & iForest beats kNN on all eight such datasets & Reproduced \\
-Distance-based detection fails when anomalies form dense clusters & kNN obtains 0.230 on Http and 0.002 on Mulcross & Reproduced \\
+Distance-based detection fails when anomalies form dense clusters, and a larger $k$ does not help & kNN obtains 0.230 on Http and 0.002 on Mulcross, and 0.056 and 0.000 with $k = 150$ & Reproduced \\
+AUC converges with a small number of trees & Within 0.01 of the 100-tree value from $t = 8$ (Satellite) and $t = 36$ (Arrhythmia) & Reproduced \\
 iForest is far faster than ORCA, LOF and RF & iForest is fast in absolute terms, but kNN needs only 0.31 to 4.25 times its time on large datasets & Not reproduced \\
 A small $\psi$ gives near-optimal AUC & Holds on Http; on ForestCover the gain beyond $\psi = 512$ stays within the paper's $\pm 0.023$ & Reproduced \\
 Kurtosis selection restores AUC on high-dimensional data, with a peak at $k = 6$ & Restores AUC, but peaks at $k = 2$ and exceeds clean iForest on Annthyroid & Partly reproduced \\
