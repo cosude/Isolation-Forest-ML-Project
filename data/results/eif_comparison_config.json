@@ -1,0 +1,116 @@
+{
+  "started_at": "2026-12-09T15:40:59",
+  "command": "D:\\OneDrive\\Desktop\\HCMUS-CNTT(TCTA)\\NAM-BA-(2026-2027)\\HK1\\ML\\project\\src\\experiments\\eif_comparison.py",
+  "datasets": [
+    "http",
+    "forestcover",
+    "mulcross",
+    "smtp",
+    "shuttle",
+    "mammography",
+    "annthyroid",
+    "satellite",
+    "pima",
+    "breastw",
+    "arrhythmia",
+    "ionosphere"
+  ],
+  "synthetic": [
+    "two_blobs",
+    "ring"
+  ],
+  "methods": [
+    "iforest",
+    "eif_0",
+    "eif_full",
+    "eif_full_unscaled"
+  ],
+  "runs": 10,
+  "seed": 42,
+  "trees": 100,
+  "psi": 256,
+  "max_samples": null,
+  "scaling": "zscore",
+  "no_benchmarks": false,
+  "no_plot": false,
+  "output_prefix": "eif_comparison",
+  "python": "3.14.0",
+  "numpy": "2.5.5",
+  "scikit_learn": "1.9.1",
+  "platform": "Windows-11-10.0.22631-SP0",
+  "processor": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+  "cpu_count": 16,
+  "datasets_used": {
+    "two_blobs": {
+      "n": 1020,
+      "d": 2,
+      "anomalies": 20
+    },
+    "ring": {
+      "n": 1020,
+      "d": 2,
+      "anomalies": 20
+    },
+    "http": {
+      "n": 567498,
+      "d": 3,
+      "anomalies": 2211
+    },
+    "forestcover": {
+      "n": 286048,
+      "d": 10,
+      "anomalies": 2747
+    },
+    "mulcross": {
+      "n": 262144,
+      "d": 4,
+      "anomalies": 26214
+    },
+    "smtp": {
+      "n": 95156,
+      "d": 3,
+      "anomalies": 30
+    },
+    "shuttle": {
+      "n": 49097,
+      "d": 9,
+      "anomalies": 3511
+    },
+    "mammography": {
+      "n": 11183,
+      "d": 6,
+      "anomalies": 260
+    },
+    "annthyroid": {
+      "n": 7200,
+      "d": 6,
+      "anomalies": 534
+    },
+    "satellite": {
+      "n": 6435,
+      "d": 36,
+      "anomalies": 2036
+    },
+    "pima": {
+      "n": 768,
+      "d": 8,
+      "anomalies": 268
+    },
+    "breastw": {
+      "n": 683,
+      "d": 9,
+      "anomalies": 239
+    },
+    "arrhythmia": {
+      "n": 452,
+      "d": 274,
+      "anomalies": 66
+    },
+    "ionosphere": {
+      "n": 351,
+      "d": 32,
+      "anomalies": 126
+    }
+  },
+  "finished_at": "2026-12-09T16:02:24"
+}
