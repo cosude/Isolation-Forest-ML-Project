@@ -86,9 +86,13 @@ class Ch3IsolatingAnomalies(NarratedScene):
     # --- counter in the top-right corner (no LaTeX needed) -------------
     def show_counter(self, label, n, color):
         self.counter_color = color
-        self.counter_label = Text(label, font_size=28).to_corner(UR, buff=0.5)
+        self.counter_label = Text(label, font_size=28)
         self.counter_num = Text(str(n), font_size=28, color=color)
+
+        counter = VGroup(self.counter_label, self.counter_num)
         self.counter_num.next_to(self.counter_label, RIGHT, buff=0.2)
+        counter.to_corner(UR, buff=0.8)
+
         return [FadeIn(self.counter_label), FadeIn(self.counter_num)]
 
     def set_counter(self, n):
@@ -120,20 +124,20 @@ class Ch3IsolatingAnomalies(NarratedScene):
     # ------------------------------------------------------------------
     def scene1_few_and_different(self):
         self.next_section("scene1_few_different")
-        with self.narration("Anomalies have two things in common."):
+        with self.narration("Anomalies have two things in common", 10):
             self.play(
                 Create(self.axes), FadeIn(self.x_label), FadeIn(self.y_label),
                 LaggedStart(*[FadeIn(d, scale=0.3) for d in self.dots],
                             lag_ratio=0.03),
                 run_time=2.5)
 
-        with self.narration("They are few..."):
+        with self.narration("They are few", 10):
             self.play(*self.show_counter("Anomalies", 0, ANOMALY_COLOR))
             for i, d in enumerate(self.anoms, 1):
                 self.play(d.animate.set_color(ANOMALY_COLOR).scale(1.5),
                           self.set_counter(i), run_time=0.45)
 
-        with self.narration("...and different."):
+        with self.narration("and different", 10):
             self.play(
                 *[d.animate.set_opacity(0.25) for d in self.normals],
                 *[Indicate(d, color=ANOMALY_COLOR, scale_factor=1.8)
@@ -141,7 +145,7 @@ class Ch3IsolatingAnomalies(NarratedScene):
                 run_time=1.5)
 
         with self.narration(
-            "This means they can be “isolated” more easily than normal points."
+            "This means they can be “isolated” more easily than normal points", 10
         ):
             self.play(*[d.animate.set_opacity(1) for d in self.normals])
             ring = Circle(radius=0.55, color=ANOMALY_COLOR)
@@ -161,7 +165,7 @@ class Ch3IsolatingAnomalies(NarratedScene):
         self.lab50 = Text("50", font_size=26, color=CUT_COLOR)
         self.lab50.next_to(self.tick, LEFT, buff=0.15)
 
-        with self.narration("Let’s pick a random score, something like 50."):
+        with self.narration("Let’s pick a random score, something like 50", 10):
             # the algorithm does not know the anomalies: back to neutral grey
             self.play(
                 *[d.animate.set_color(NORMAL_COLOR).scale(1 / 1.5)
@@ -171,7 +175,7 @@ class Ch3IsolatingAnomalies(NarratedScene):
 
         self.cut50 = Line(ax.c2p(0, 50), ax.c2p(10, 50),
                           color=CUT_COLOR, stroke_width=4)
-        with self.narration("Then, we split the students into 2 parts."):
+        with self.narration("Then, we split the students into 2 parts", 10):
             self.play(Create(self.cut50), run_time=1.5)
 
         self.rect_up = self.region_rect(0, 10, 50, 100, BLUE_C, 0.18)
@@ -180,9 +184,9 @@ class Ch3IsolatingAnomalies(NarratedScene):
         lab_low = Text("score < 50", font_size=24).move_to(ax.c2p(8.6, 6))
         self.lab_low = lab_low
 
-        with self.narration("Students with score ≥ 50"):
+        with self.narration("Students with score greater than or equal 50", 10):
             self.play(FadeIn(self.rect_up), FadeIn(lab_up))
-        with self.narration("and students with score < 50."):
+        with self.narration("and students with score less than 50", 10):
             self.play(FadeOut(self.rect_up), FadeOut(lab_up),
                       FadeIn(self.rect_low), FadeIn(lab_low))
 
@@ -197,7 +201,7 @@ class Ch3IsolatingAnomalies(NarratedScene):
         self.cell_rect = self.region_rect(*self.cell, GOLD, 0.12)
         target = self.dots[ANOM_TARGET]
 
-        with self.narration("Let’s keep splitting."):
+        with self.narration("Let’s keep splitting", 10):
             self.play(
                 FadeOut(self.rect_low), FadeOut(self.lab_low),
                 FadeIn(self.cell_rect),
@@ -208,7 +212,7 @@ class Ch3IsolatingAnomalies(NarratedScene):
                 self.do_cut(axis, v, keep, run=1.3)
                 self.wait(0.4)
 
-        with self.narration("This student has been isolated with only three cuts."):
+        with self.narration("This student has been isolated with only three cuts", 10):
             self.play(target.animate.set_color(ANOMALY_COLOR).scale(1.6),
                       run_time=0.6)
             self.play(Flash(target, color=ANOMALY_COLOR, flash_radius=0.45),
@@ -216,7 +220,7 @@ class Ch3IsolatingAnomalies(NarratedScene):
 
         # ---- now a normal student -------------------------------------
         tn = self.dots[NORMAL_TARGET]
-        with self.narration("Whereas a normal student takes many more cuts."):
+        with self.narration("whereas a normal student takes many more", 10):
             # reset everything except the first cut (score = 50)
             self.play(
                 *[FadeOut(l) for l in self.cut_lines[1:]],
@@ -267,7 +271,7 @@ class Ch3IsolatingAnomalies(NarratedScene):
         ax = self.axes
 
         with self.narration(
-            "To keep track of the partitions, we can use a tree structure."
+            "To keep track of the partitions, we can use a tree structure", 10
         ):
             # reset the cuts, then make room for the tree on the right
             self.play(
@@ -287,10 +291,10 @@ class Ch3IsolatingAnomalies(NarratedScene):
         leaves = [self.tleaf([x, -1.2, 0]) for x in (1.65, 3.15, 4.65, 6.15)]
         self.tree_group = VGroup(root, n_low, n_high, *leaves)
 
-        with self.narration("Where each internal node picks an attribute..."):
+        with self.narration("where each internal node picks an attribute", 10):
             self.play(Create(root), run_time=1.2)
 
-        with self.narration("...and a splitting value."):
+        with self.narration("and a splitting value", 10):
             tick = Line(ax.c2p(-0.12, 50), ax.c2p(0.12, 50),
                         color=CUT_COLOR, stroke_width=4)
             lab50 = Text("50", font_size=20, color=CUT_COLOR)
@@ -333,7 +337,7 @@ class Ch3IsolatingAnomalies(NarratedScene):
             (0, SPLIT_HIGH_HOURS, 50, 100), (SPLIT_HIGH_HOURS, 10, 50, 100),
         ]
         colors = [BLUE_C, GREEN_C, ORANGE, PURPLE_C]
-        with self.narration("Each leaf node stores the partition size."):
+        with self.narration("Each leaf node stores the partition size", 10):
             rects = []
             for leaf, cell, col in zip(leaves, cells, colors):
                 size = sum(inside(cell, p) for p in self.pts)
@@ -355,6 +359,6 @@ class Ch3IsolatingAnomalies(NarratedScene):
         title = Text("Isolation Tree", weight=BOLD, font_size=36)
         title.next_to(box, UP, buff=0.2)
         ref = ref_mobject(REF_ISOLATION_FOREST)
-        with self.narration("This structure is called an Isolation Tree."):
+        with self.narration("This structure is called an Isolation Tree", 10):
             self.play(Create(box), Write(title), FadeIn(ref))
             self.wait(1.5)

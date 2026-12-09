@@ -74,7 +74,7 @@ class Ch2CommonMethods(NarratedScene, ThreeDScene):
         self.low_dots = Group(*[self.dot(p) for p in LOW_SCORERS_HIGH_HOURS])
         self.anom_dots = Group(*self.high_dots, *self.low_dots)
 
-        with self.narration("A common way to detect anomalies is clustering."):
+        with self.narration("A common way to detect anomalies is clustering", 10):
             self.play(
                 Create(self.axes), FadeIn(self.x_label), FadeIn(self.y_label),
                 LaggedStart(
@@ -85,7 +85,7 @@ class Ch2CommonMethods(NarratedScene, ThreeDScene):
             )
 
         with self.narration(
-            "Students that are close to each other form a cluster."
+            "Students who are close to each other form a cluster", 10
         ):
             self.play(LaggedStart(
                 *[d.animate.set_color(CLUSTER_COLORS[l])
@@ -108,7 +108,7 @@ class Ch2CommonMethods(NarratedScene, ThreeDScene):
     def scene2_mark_anomalies(self):
         self.next_section("scene2_mark")
         with self.narration(
-            "Then, students not belonging to any clusters are marked as anomalies."
+            "and students not belonging to any clusters are marked as anomalies", 10
         ):
             self.play(
                 *[d.animate.set_color(ANOMALY_COLOR).scale(1.4)
@@ -126,14 +126,14 @@ class Ch2CommonMethods(NarratedScene, ThreeDScene):
         normals, anoms = self.normal_dots, self.anom_dots
 
         with self.narration(
-            "However, there are two major drawbacks of this approach."
+            "However, there are two major drawbacks of this approach", 10
         ):
             self.wait(1)
 
         # --- Drawback 1: knows normal, not anomalous --------------------
         tag1 = self.tag("Drawback 1")
         with self.narration(
-            "One is, it is excellent at knowing what normal students are..."
+            "One is, it is excellent at knowing what normal students are", 10
         ):
             self.play(
                 FadeIn(tag1),
@@ -147,7 +147,7 @@ class Ch2CommonMethods(NarratedScene, ThreeDScene):
                 run_time=2.5,
             )
 
-        with self.narration("...but not the anomalous ones."):
+        with self.narration("but not the anomalous ones", 10):
             self.play(
                 *[FadeOut(r) for r in self.regions],
                 *[d.animate.set_opacity(0.2) for d in normals],
@@ -159,7 +159,7 @@ class Ch2CommonMethods(NarratedScene, ThreeDScene):
 
         # --- Drawback 2: expensive --------------------------------------
         tag2 = self.tag("Drawback 2")
-        with self.narration("Second is, when there are many students..."):
+        with self.narration("Second is, when there are many students", 10):
             self.play(
                 FadeOut(tag1), FadeIn(tag2),
                 *[d.animate.set_opacity(1) for d in normals],
@@ -174,10 +174,10 @@ class Ch2CommonMethods(NarratedScene, ThreeDScene):
                 lag_ratio=0.02), run_time=3)
 
         # --- ...and more factors: 2D -> 3D ------------------------------
-        with self.narration("...and more factors come into play..."):
+        with self.narration("and more factors come into play", 10):
             self.go_3d()
 
-        with self.narration("...it is computationally expensive."):
+        with self.narration("it is computationally expensive", 10):
             self.begin_ambient_camera_rotation(rate=0.15)
             self.wait(3.5)
             self.stop_ambient_camera_rotation()
