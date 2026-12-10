@@ -34,7 +34,7 @@ As mentioned in Section \ref{subsec:proposed-solution}, the iForest algorithm us
 \subsubsection{Algorithms}
 Mentioned in Section~\ref{subsec:proposed-solution} and from the original paper, there are $3$ main operations - build isolation tree (Algorithm~\ref{alg:itree} and~\ref{alg:buildtree}), build isolation forest (Algorithm~\ref{alg:iforest}), evaluate and sort the anomaly scores (Algorithm~\ref{alg:cn},~\ref{alg:pathlength}, and~\ref{alg:evaluate})
 
-\paragraph{Build Isolation Tree}
+\paragraph{Build Isolation Tree.}
 \textsc{BuildITree} constructs an \texttt{IsolationTree} object by calling the recursive function \textsc{BuildNode}.
 
 \begin{algorithm}[htbp]
@@ -72,7 +72,7 @@ Mentioned in Section~\ref{subsec:proposed-solution} and from the original paper,
 
 Another difference is that the split attribute $q$ is chosen from varied attributes (line $9$), whereas the original paper picks from all attributes. This explains the minimum and maximum calculation step above as drawing from the minimum and maximum guarantees that both children are non-empty, so every level makes progress. A global range, on the other hand, may often produce empty branches.
 
-\paragraph{Build Isolation Forest}
+\paragraph{Build Isolation Forest.}
 The training stage of the iForest algorithm is basically constructing the Isolation Forest. An object \texttt{IsolationForest} consists of $t$ \texttt{IsolationTree}s.
 
 \begin{algorithm}[htbp]
@@ -93,7 +93,7 @@ The training stage of the iForest algorithm is basically constructing the Isolat
 
 \textsc{TrainIForest} builds the forest given the sub-sampling size $\psi$ and $t$ by first calculating the height limit $l=\lfloor \log_2\psi \rfloor$ then calling \textsc{BuildITree} $t$ times on a randomly chosen sub-sample from the seed.
 
-\paragraph{Evaluate and Sort Anomaly Scores}
+\paragraph{Evaluate and Sort Anomaly Scores.}
 As introduced in Section~\ref{subsubsec:anomaly-score}, a point whose path length is short is likely to be an anomaly. The path length of a given data point $x$ from an \texttt{IsolationTree} object $T$ can be calculated by recursively traverse through the tree until reaching an \texttt{ExternalNode} object.
 
 \begin{algorithm}[htbp]

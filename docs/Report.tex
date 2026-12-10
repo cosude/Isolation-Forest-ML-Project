@@ -12,6 +12,7 @@
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{booktabs}
+\usepackage{tabularx}
 \usepackage{subcaption}
 \usepackage[section]{placeins}
 \usepackage{float}
@@ -89,12 +90,15 @@
 \section{Isolation Forest Paper Overview and Analysis}
 
 \subsection{Anomaly detection problem and its application}
+\label{subsec:anomaly-detection}
 \input{1_1}
 
 \subsection{Related work}
+\label{subsec:related-work}
 \input{1_2}
 
 \subsection{Main contributions}
+\label{subsec:main-contributions}
 \input{1_3}
 
 \subsection{Proposed solution}
@@ -102,12 +106,15 @@
 \input{1_4}
 
 \subsection{Original experimental results}
+\label{subsec:original-results}
 \input{original_experimental_results}
 
 \subsection{Connections to machine learning concepts}
+\label{subsec:connections-ml}
 \input{1_6}
 
 \subsection{Evaluations}
+\label{subsec:evaluations}
 \input{1_7}
 
 \section{Experiments}
@@ -115,24 +122,34 @@
 \subsection{Reproduction setup}
 
 \subsubsection{Scope and scale}
+\label{subsubsec:scope-scale}
 \input{2_1_1}
 
 \subsubsection{Datasets and environment configuration}
+\label{subsubsec:datasets-environment}
 \input{2_1_2.tex}
 
 \subsubsection{Changes from original paper setup} % có thay đổi gì ở phần thực nghiệm so với bài báo gốc thì ghi vào đây
 \input{2_1_3.tex}
 
 \subsection{Source code and technical analysis}
+\label{subsec:source-code}
 \input{2_2}
 
 \subsection{Results and comparative analysis}
+\label{subsec:results}
 
 \subsection{Bonus experiments}
-
+\label{subsec:bonus-experiments}
 % Thiết kế và chạy thí nghiệm thể hiện hạn chế của iForest nêu ở mục Weaknesses
 % Đánh giá iForest trên bộ dữ liệu ngoài các bộ dữ liệu ở Datasets and environment configuration
 % Triển khai cải tiến ở mục Plausible improvements
+
+\section{Task allocation}
+\input{task_allocation.tex}
+
+\section{AI usage declaration}
+\input{ai.tex}
 
 \newpage
 \bibliographystyle{ieeetr}
