@@ -1,0 +1,46 @@
+{
+  "started_at": "2026-12-14T00:19:09",
+  "command": "/home/fabcom-cn/ml/Isolation-Forest-ML-Project/src/experiments/weakness_evidence.py",
+  "runs": 10,
+  "seed": 42,
+  "data_seed": 0,
+  "noise_seed": 12345,
+  "trees": 100,
+  "psi": 256,
+  "lof_k": 10,
+  "density_ratios": [
+    2.0,
+    5.0,
+    10.0
+  ],
+  "contaminations": [
+    0.01,
+    0.1,
+    0.35
+  ],
+  "datasets": [
+    "mammography",
+    "satellite"
+  ],
+  "noise_dims": [
+    0,
+    50,
+    200,
+    500
+  ],
+  "corr_noise_dims": [
+    0,
+    10,
+    50,
+    200
+  ],
+  "no_plot": false,
+  "output_prefix": "weakness_evidence",
+  "output_dir": "/home/fabcom-cn/ml/Isolation-Forest-ML-Project/data/results",
+  "python": "3.14.4",
+  "numpy": "2.5.5",
+  "scikit_learn": "1.10.0",
+  "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+  "cpu_count": 32,
+  "finished_at": "2026-12-14T00:22:28"
+}
