@@ -23,6 +23,7 @@ partial_movie_files/
 
 data/benchmarks/*
 !data/benchmarks/.gitkeep
+!data/benchmarks/datasets.json
 
 .specify/
 .agents/skills/

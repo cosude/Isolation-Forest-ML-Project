@@ -1,0 +1,223 @@
+This subsection places the results of our reproduction next to the values reported by Liu et al.~\cite{liu2008isolation}. The four experiments were run with the scripts in \texttt{src/experiments/} on the laptop described in the environment configuration. Randomized methods were run 10 times (seeds 42 to 51) unless stated otherwise, and we report the mean and the standard deviation. The paper reports single values rounded to two decimals, so differences below 0.005 are within its rounding. Relative differences are computed as (ours $-$ paper) / paper. The additional checks cited below are produced by \texttt{src/experiments/deviation\_checks.py} and stored in \texttt{data/results/deviation\_checks.md}.
+
+\subsubsection{Comparison with ORCA, LOF and RF}
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{AUC in Experiment~5.1: our results next to Table~3 of the paper. NA: not reported in the paper; --: not run (RF needs an $n \times n$ proximity matrix).}
+\label{tab:res-auc}
+\begin{tabular}{l ccc cc cc cc}
+\toprule
+ & \multicolumn{3}{c}{iForest} & \multicolumn{2}{c}{kNN / ORCA} & \multicolumn{2}{c}{LOF} & \multicolumn{2}{c}{RF} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Dataset & Ours & Paper & Rel.\ diff.\ (\%) & Ours & Paper & Ours & Paper & Ours & Paper \\
+\midrule
+Http & 1.000 $\pm$ 0.000 & 1.00 & $0.0$ & 0.230 & 0.36 & 0.362 & NA & -- & NA \\
+ForestCover & 0.876 $\pm$ 0.020 & 0.88 & $-0.4$ & 0.832 & 0.83 & 0.567 & NA & -- & NA \\
+Mulcross & 0.965 $\pm$ 0.008 & 0.97 & $-0.5$ & 0.002 & 0.33 & 0.585 & NA & -- & NA \\
+Smtp & 0.905 $\pm$ 0.009 & 0.88 & $+2.8$ & 0.862 & 0.80 & 0.491 & NA & -- & NA \\
+Shuttle & 0.997 $\pm$ 0.001 & 1.00 & $-0.3$ & 0.698 & 0.60 & 0.552 & 0.55 & -- & NA \\
+Mammography & 0.860 $\pm$ 0.008 & 0.86 & $0.0$ & 0.833 & 0.77 & 0.671 & 0.67 & -- & NA \\
+Annthyroid & 0.812 $\pm$ 0.016 & 0.82 & $-1.0$ & 0.767 & 0.68 & 0.724 & 0.72 & -- & NA \\
+Satellite & 0.708 $\pm$ 0.015 & 0.71 & $-0.3$ & 0.661 & 0.65 & 0.522 & 0.52 & -- & NA \\
+Pima & 0.678 $\pm$ 0.011 & 0.67 & $+1.2$ & 0.612 & 0.71 & 0.494 & 0.49 & 0.682 $\pm$ 0.014 & 0.65 \\
+Breastw & 0.987 $\pm$ 0.001 & 0.99 & $-0.3$ & 0.976 & 0.98 & 0.421 & 0.37 & 0.970 $\pm$ 0.002 & 0.97 \\
+Arrhythmia & 0.809 $\pm$ 0.011 & 0.80 & $+1.2$ & 0.796 & 0.78 & 0.732 & 0.73 & 0.603 $\pm$ 0.021 & 0.60 \\
+Ionosphere & 0.849 $\pm$ 0.004 & 0.85 & $-0.1$ & 0.926 & 0.92 & 0.899 & 0.89 & 0.870 $\pm$ 0.012 & 0.85 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{iForest.} Our implementation reproduces the AUC of iForest closely (Table~\ref{tab:res-auc}). The mean absolute difference from the paper over the twelve datasets is 0.006, and eleven datasets differ by less than 0.01. The exception is Smtp (0.905 against 0.88). Smtp contains only 30 anomalies, so moving one anomaly from the top to the bottom of the ranking changes AUC by up to $1/30 \approx 0.033$. Our mean is nevertheless 2.7 standard deviations above the paper's value, which points to a difference in data preparation that the paper does not describe. The scikit-learn implementation, run with the same $t$ and $\psi$, differs from ours by at most 0.011 (Arrhythmia), which is within one standard deviation of either implementation.
+
+\paragraph{kNN and ORCA.} The kNN score, our substitute for ORCA, is within 0.02 of ORCA on five datasets (ForestCover, Satellite, Breastw, Arrhythmia and Ionosphere) and differs by 0.06 to 0.33 on the other seven. Three factors account for most of the gap. First, ORCA reports only the top $N = n/8$ candidates, and the paper does not state how the remaining instances are ranked when AUC is computed, whereas our score ranks all $n$ instances. Second, the paper mentions ORCA's pre-processing step \texttt{dprep} without describing it, so the attribute scaling behind its distances is unknown. Scaling matters: after min-max or z-score scaling, kNN reaches 0.711 on Pima, equal to ORCA's 0.71, and falls from 0.698 to 0.63 on Shuttle, closer to ORCA's 0.60. No single choice fits every dataset, since the same scaling moves ForestCover from 0.832 to 0.78--0.79. Third, Http and Mulcross contain dense clusters of anomalies, and both distance-based methods fail on them: ORCA obtains 0.36 and 0.33, and kNN 0.230 and 0.002. An AUC of 0.002 means that the ranking is almost fully inverted. Anomalies inside a dense cluster have five very close neighbours, so they receive the smallest kNN distances in the data. The paper attributes the failure of ORCA to anomaly clusters larger than $k$ (masking), and our exact kNN score shows the same effect more strongly.
+
+\paragraph{LOF and RF.} LOF matches the paper within 0.01 on seven of the eight datasets where the paper reports a value. The exception is Breastw (0.421 against 0.37). Its attributes are integers from 1 to 10, and 280 of its 683 rows belong to groups of identical rows. Identical points have a $k$-distance of zero, so LOF values on this dataset depend on how an implementation treats duplicates. On the four largest datasets, where the paper gives no LOF result because the computation did not finish, LOF now completes in under 7 seconds, but its AUC (0.36 on Http, 0.57 on ForestCover, 0.58 on Mulcross and 0.49 on Smtp) is far below that of iForest. RF agrees with the paper on Breastw and Arrhythmia (within 0.003) and is higher on Pima ($+0.032$) and Ionosphere ($+0.020$). The paper does not report the size of the synthetic data or the outlier measure computed from the proximity matrix, and both affect the result.
+
+\paragraph{Number of trees and neighbourhood size.} The paper adds two checks to Experiment~5.1, which we ran with \texttt{src/experiments/compare\_methods\_extra.py}. First, Figure~5 of the paper shows that the AUC of iForest on Arrhythmia and Satellite converges at a small number of trees. Table~\ref{tab:res-trees} gives our AUC after the first $t$ trees of each forest, over the same 10 seeds as Table~\ref{tab:res-auc}; at $t = 100$ it equals the values reported there. The mean AUC stays within 0.01 of its 100-tree value from $t = 8$ on Satellite and from $t = 36$ on Arrhythmia, which confirms the paper's observation. More trees mainly reduce the variation between runs: between $t = 10$ and $t = 100$, the standard deviation falls from 0.025 to 0.011 on Arrhythmia and from 0.046 to 0.015 on Satellite, an effect that a single run, as in the paper, cannot show. Second, the paper reports that ORCA with $k = 150$ performs about as poorly as with $k = 5$ on Http and Mulcross. With $k = 150$, our kNN falls from 0.230 to 0.056 on Http and from 0.002 to 0.000 on Mulcross, and its running time on Http grows about four times. Mulcross has 26,214 anomalies in two clusters, so at least one cluster holds more than 13,000 points, far more than 150. A larger neighbourhood therefore still lies inside the cluster, while the average distance of normal points to their neighbours grows, which inverts the ranking further. This supports the paper's conclusion that a larger $k$ does not solve masking. These two checks were run on a different laptop from the main experiments, so their times are compared only with each other.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{AUC of iForest after the first $t$ trees of each forest (mean $\pm$ standard deviation over 10 runs, $\psi = 256$), corresponding to Figure~5 of the paper.}
+\label{tab:res-trees}
+\begin{tabular}{l ccccc}
+\toprule
+Dataset & $t = 1$ & $t = 5$ & $t = 10$ & $t = 50$ & $t = 100$ \\
+\midrule
+Arrhythmia & 0.634 $\pm$ 0.070 & 0.757 $\pm$ 0.037 & 0.791 $\pm$ 0.025 & 0.807 $\pm$ 0.012 & 0.809 $\pm$ 0.011 \\
+Satellite & 0.626 $\pm$ 0.085 & 0.679 $\pm$ 0.059 & 0.706 $\pm$ 0.046 & 0.709 $\pm$ 0.026 & 0.708 $\pm$ 0.015 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Processing time in seconds in Experiment~5.1. The ratios divide the time of the distance-based method (our kNN, the paper's ORCA) by the time of iForest on the same dataset.}
+\label{tab:res-time}
+\begin{tabular}{l cc cc cc}
+\toprule
+ & \multicolumn{2}{c}{iForest} & \multicolumn{2}{c}{kNN / ORCA} & \multicolumn{2}{c}{Ratio to iForest} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Dataset & Ours & Paper & Ours & Paper & Ours & Paper \\
+\midrule
+Http & 4.93 & 15.58 & 6.12 & 9487.47 & 1.24 & 608.95 \\
+ForestCover & 2.05 & 16.33 & 2.75 & 6995.17 & 1.34 & 428.36 \\
+Mulcross & 2.51 & 12.52 & 2.45 & 2512.20 & 0.98 & 200.65 \\
+Smtp & 0.843 & 2.72 & 0.562 & 267.45 & 0.67 & 98.33 \\
+Shuttle & 0.475 & 3.13 & 2.02 & 156.66 & 4.25 & 50.05 \\
+Mammography & 0.236 & 0.66 & 0.202 & 4.49 & 0.85 & 6.80 \\
+Annthyroid & 0.200 & 0.51 & 0.066 & 2.32 & 0.33 & 4.55 \\
+Satellite & 0.274 & 1.63 & 0.085 & 8.51 & 0.31 & 5.22 \\
+Pima & 0.215 & 0.28 & 0.003 & 0.06 & 0.01 & 0.21 \\
+Breastw & 0.242 & 0.28 & 0.004 & 0.04 & 0.02 & 0.14 \\
+Arrhythmia & 0.196 & 2.98 & 0.009 & 0.49 & 0.05 & 0.16 \\
+Ionosphere & 0.261 & 0.48 & 0.008 & 0.04 & 0.03 & 0.08 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Processing time.} Our iForest is faster than the paper's on every dataset, by a factor between 1.2 (Breastw) and 15 (Arrhythmia), as expected on current hardware. The gap to the distance-based method is not reproduced (Table~\ref{tab:res-time}). On the eight datasets with more than 1,000 instances, ORCA is 4.5 to 609 times slower than iForest in the paper, whereas our kNN needs 0.31 to 4.25 times the time of iForest. On Http, Mulcross and Smtp, the three datasets with $d \le 4$, the ratio is between 0.67 and 1.24. The difference comes from the implementations. Scikit-learn searches neighbours with a KD-tree or a ball tree in compiled code, which is efficient in low dimensions, while our iForest evaluates path lengths in Python with NumPy. The paper measured one implementation of ORCA on 2008 hardware, so its ratios describe that implementation. On the small datasets, the distance-based method is faster than iForest in both studies. In short, the low absolute cost of iForest is reproduced, but its advantage of two to three orders of magnitude over distance-based detection is not.
+
+\subsubsection{Effect of the sub-sampling size}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{AUC and total processing time (seconds) of our iForest for each sub-sampling size $\psi$ in Experiment~5.2 ($t = 100$, mean $\pm$ standard deviation over 5 runs).}
+\label{tab:res-psi}
+\begin{tabular}{r cc cc}
+\toprule
+ & \multicolumn{2}{c}{Http} & \multicolumn{2}{c}{ForestCover} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+$\psi$ & AUC & Time & AUC & Time \\
+\midrule
+2 & 0.5000 $\pm$ 0.0000 & 0.83 & 0.5000 $\pm$ 0.0000 & 0.30 \\
+4 & 0.8885 $\pm$ 0.1531 & 1.36 & 0.6481 $\pm$ 0.1481 & 0.44 \\
+8 & 0.9686 $\pm$ 0.0194 & 1.74 & 0.7949 $\pm$ 0.0592 & 0.62 \\
+16 & 0.9535 $\pm$ 0.0292 & 2.21 & 0.7776 $\pm$ 0.0855 & 0.80 \\
+32 & 0.9840 $\pm$ 0.0031 & 2.75 & 0.7825 $\pm$ 0.0654 & 1.03 \\
+64 & 0.9900 $\pm$ 0.0132 & 3.18 & 0.8236 $\pm$ 0.0251 & 1.27 \\
+128 & 0.9994 $\pm$ 0.0005 & 3.71 & 0.8231 $\pm$ 0.0243 & 1.59 \\
+256 & 0.9997 $\pm$ 0.0003 & 4.23 & 0.8665 $\pm$ 0.0195 & 1.97 \\
+512 & 0.9985 $\pm$ 0.0019 & 4.75 & 0.9046 $\pm$ 0.0182 & 2.36 \\
+1024 & 0.9984 $\pm$ 0.0008 & 5.26 & 0.9028 $\pm$ 0.0295 & 2.91 \\
+2048 & 0.9960 $\pm$ 0.0006 & 5.88 & 0.9063 $\pm$ 0.0195 & 3.54 \\
+4096 & 0.9940 $\pm$ 0.0007 & 6.76 & 0.9207 $\pm$ 0.0123 & 4.78 \\
+8192 & 0.9934 $\pm$ 0.0004 & 7.92 & 0.9213 $\pm$ 0.0153 & 6.56 \\
+16384 & 0.9926 $\pm$ 0.0003 & 9.89 & 0.9285 $\pm$ 0.0061 & 9.89 \\
+32768 & 0.9919 $\pm$ 0.0003 & 13.21 & 0.9202 $\pm$ 0.0211 & 15.67 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On Http, AUC reaches 0.9994 at $\psi = 128$ and 0.9997 at $\psi = 256$, in line with the paper's observation that AUC is near optimal at $\psi = 128$ (Table~\ref{tab:res-psi}). Our script defines the near-optimal size as the smallest $\psi$ whose mean AUC lies within 0.01 of the best mean; this gives 64 for both our implementation and scikit-learn, against 128 in the paper. Beyond $\psi = 256$, AUC decreases slowly to 0.9919 at $\psi = 32{,}768$, so the spread above the paper's near-optimal size is $\pm 0.0039$ instead of $\pm 0.0014$. This decrease agrees with the paper's argument that large samples bring back swamping and masking.
+
+On ForestCover, AUC rises from 0.866 at $\psi = 256$ to 0.905 at $\psi = 512$ and then varies between 0.903 and 0.928 up to $\psi = 32{,}768$. Our rule therefore gives a near-optimal size of 4,096 (2,048 for scikit-learn) instead of 512. This difference mostly reflects the tolerance of 0.01. Above $\psi = 512$, the mean AUC varies by $\pm 0.013$, inside the $\pm 0.023$ variation that the paper reports for ForestCover, and the standard deviation between runs at a fixed $\psi$ (0.006 to 0.030) is as large as the differences between neighbouring values of $\psi$. With five runs per value, the data show no reliable gain beyond $\psi = 512$.
+
+Processing time grows slowly with $\psi$. On Http, increasing $\psi$ 64 times, from 256 to 16,384, multiplies the total time of our implementation by 2.3 (from 4.23 to 9.89 seconds) and that of scikit-learn by 1.9. The paper reports a factor of 1.6 for the same change (from 7.6 to 11.9 seconds in its Section~6, evaluating 283,748 instances where we evaluate all 567,498). On Http, the evaluation stage of our implementation takes most of the time at every $\psi$, and its cost grows with the tree height $\lceil \log_2 \psi \rceil$.
+
+\subsubsection{High-dimensional data}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{AUC in Experiment~5.3 after adding 506 uniform noise attributes (512 attributes in total), mean $\pm$ standard deviation over 10 runs; $k$ is the number of attributes kept per tree by the kurtosis ranking. The paper reports that AUC peaks at $k = 6$ close to ORCA on the original attributes (0.77 and 0.68), stays slightly below clean iForest (0.86 and 0.82), and that ORCA on the noisy data obtains about 0.5.}
+\label{tab:res-highdim}
+\begin{tabular}{l ccccc}
+\toprule
+ & Clean iForest & \multicolumn{3}{c}{iForest with kurtosis selection} & kNN on \\
+\cmidrule(lr){3-5}
+Dataset & ($d = 6$) & $k = 2$ & $k = 6$ & $k = 512$ & noisy data \\
+\midrule
+Mammography & 0.860 $\pm$ 0.008 & 0.846 $\pm$ 0.007 & 0.845 $\pm$ 0.008 & 0.536 $\pm$ 0.023 & 0.795 \\
+Annthyroid & 0.812 $\pm$ 0.016 & 0.962 $\pm$ 0.006 & 0.834 $\pm$ 0.007 & 0.539 $\pm$ 0.018 & 0.526 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Without attribute selection ($k = 512$), iForest falls to 0.54 on both datasets, because 506 of the 512 attributes carry no information and every split picks its attribute at random. Kurtosis-based selection recovers most of the loss, which supports the paper's claim (Table~\ref{tab:res-highdim}). Two results differ from the paper: AUC is highest at $k = 2$ instead of $k = 6$, and on Annthyroid the selected model reaches 0.962, which is 0.15 above clean iForest.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Original attributes of the two datasets in Experiment~5.3: standard deviation, excess kurtosis, AUC obtained by ranking the instances with this attribute alone (in the better direction), and the number of times the attribute is among the two attributes with the highest kurtosis in 100 random sub-samples of 256 instances of the noisy data.}
+\label{tab:res-attr}
+\begin{tabular}{l c cccc}
+\toprule
+Dataset & Attribute & Std & Excess kurtosis & Single-attribute AUC & In top two \\
+\midrule
+Mammography & 1 & 1.000 & 132.16 & 0.754 & 53 \\
+ & 2 & 1.000 & 11.46 & 0.631 & 19 \\
+ & 3 & 1.000 & 163.27 & 0.567 & 59 \\
+ & 4 & 1.000 & 2.68 & 0.874 & 4 \\
+ & 5 & 1.000 & 68.59 & 0.844 & 65 \\
+ & 6 & 1.000 & $-1.81$ & 0.839 & 0 \\
+\midrule
+Annthyroid & 1 & 0.189 & $-0.88$ & 0.548 & 0 \\
+ & 2 & 0.023 & 261.77 & 0.989 & 98 \\
+ & 3 & 0.008 & 45.83 & 0.738 & 52 \\
+ & 4 & 0.036 & 11.12 & 0.776 & 15 \\
+ & 5 & 0.019 & 4.89 & 0.543 & 10 \\
+ & 6 & 0.036 & 22.67 & 0.792 & 25 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:res-attr} explains both results. Uniform noise has an excess kurtosis of $-1.2$, and in a sub-sample of 256 instances the highest value among the 506 noise attributes is $-0.94$ on average. Most original attributes are heavy-tailed, so a small $k$ almost always selects original attributes. On Annthyroid, attribute~2 has the highest kurtosis (262) and ranks the anomalies on its own with an AUC of 0.989; it is among the top two in 98 of 100 sub-samples. With $k = 2$ most splits use this attribute, whereas clean iForest spreads its splits evenly over all six attributes, two of which are close to uninformative (single-attribute AUC 0.548 and 0.543).
+
+The same table shows a limitation of the selector: kurtosis measures the weight of the tails, which is only loosely related to how well an attribute separates anomalies. Attribute~6 of Mammography has an excess kurtosis of $-1.81$, lower than that of any noise attribute, and it is never selected although it ranks anomalies with an AUC of 0.839. Attribute~4, the most informative one (AUC 0.874), has a kurtosis of only 2.68 and is among the top two in 4 of 100 sub-samples. As a result, the selected model stays below clean iForest on Mammography. The uniform noise of this experiment is also easy to discard because its excess kurtosis is negative; noise attributes with heavy tails would compete with the original attributes in the ranking.
+
+kNN on the noisy data behaves differently on the two datasets. On Annthyroid it falls to 0.526, close to the value of about 0.5 that the paper reports for ORCA. On Mammography it keeps 0.795. The attributes of our Mammography version are standardized (standard deviation 1, ranges from 2.9 to 32.3), while the noise lies in $[0, 1]$ with a standard deviation of 0.29, so the original attributes still dominate the Euclidean distance. The original Annthyroid attributes have standard deviations between 0.008 and 0.19, below that of the noise, so the noise dominates. The paper does not state the scale of its Mammography data. Every run with attribute selection finishes in at most 1.3 seconds and kNN on the noisy data in at most 0.65 seconds, against under 30 seconds and over 100 seconds in the paper.
+
+\subsubsection{Training with normal instances only}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{AUC in Experiment~5.4 on held-out data, mean $\pm$ standard deviation over 10 stratified random splits into two halves.}
+\label{tab:res-normal}
+\begin{tabular}{l l r c c c}
+\toprule
+Dataset & Training data & $\psi$ & Ours & Paper & Difference \\
+\midrule
+Http & With anomalies & 256 & 0.9996 $\pm$ 0.0003 & 0.9997 & $-0.0001$ \\
+ & Without anomalies & 256 & 0.9921 $\pm$ 0.0011 & 0.9919 & $+0.0002$ \\
+ & Without anomalies & 8192 & 0.9987 $\pm$ 0.0004 & 0.9997 & $-0.0010$ \\
+\midrule
+ForestCover & With anomalies & 256 & 0.8699 $\pm$ 0.0211 & 0.8817 & $-0.0118$ \\
+ & Without anomalies & 256 & 0.8808 $\pm$ 0.0278 & 0.8802 & $+0.0006$ \\
+ & Without anomalies & 512 & 0.8864 $\pm$ 0.0256 & 0.884 & $+0.0024$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Unlike Experiments 5.1 to 5.3, this experiment trains and evaluates on separate halves of the data, as the paper describes. On Http our results differ from the paper by at most 0.001 in all three settings (Table~\ref{tab:res-normal}). Removing the anomalies from the training set lowers AUC from 0.9996 to 0.9921, as in the paper, and a sample of 8,192 instances brings it back to 0.9987. On ForestCover all differences, at most 0.012, are smaller than the standard deviation between splits (0.021 to 0.028). Our model trained without anomalies is slightly better than the one trained with them (0.881 against 0.870), while the paper reports a small decrease (from 0.8817 to 0.8802); both changes lie well inside the variation between splits. The conclusion of the paper holds: iForest does not need anomalies in the training set, and a larger $\psi$ compensates for their absence.
+
+\subsubsection{Summary}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Claims of the paper and the outcome of our reproduction.}
+\label{tab:res-summary}
+\begin{tabular}{p{5.2cm} p{7.6cm} p{2.6cm}}
+\toprule
+Claim of the paper & Our result & Outcome \\
+\midrule
+AUC of iForest on the 12 benchmarks & Within 0.01 on 11 datasets; Smtp $+0.025$ & Reproduced \\
+iForest is more accurate than ORCA on all datasets with $n > 1000$ & iForest beats kNN on all eight such datasets & Reproduced \\
+Distance-based detection fails when anomalies form dense clusters, and a larger $k$ does not help & kNN obtains 0.230 on Http and 0.002 on Mulcross, and 0.056 and 0.000 with $k = 150$ & Reproduced \\
+AUC converges with a small number of trees & Within 0.01 of the 100-tree value from $t = 8$ (Satellite) and $t = 36$ (Arrhythmia) & Reproduced \\
+iForest is far faster than ORCA, LOF and RF & iForest is fast in absolute terms, but kNN needs only 0.31 to 4.25 times its time on large datasets & Not reproduced \\
+A small $\psi$ gives near-optimal AUC & Holds on Http; on ForestCover the gain beyond $\psi = 512$ stays within the paper's $\pm 0.023$ & Reproduced \\
+Kurtosis selection restores AUC on high-dimensional data, with a peak at $k = 6$ & Restores AUC, but peaks at $k = 2$ and exceeds clean iForest on Annthyroid & Partly reproduced \\
+Training without anomalies costs little AUC, and a larger $\psi$ compensates & Differences of at most 0.001 on Http and within the split variation on ForestCover & Reproduced \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:res-summary} summarizes the outcome. The accuracy results of the paper are reproduced, and the deviations we observe have identifiable causes: a different version of some datasets (Annthyroid has 7,200 instances instead of 6,832), the replacement of ORCA by an exact kNN score with unknown scaling in the original, the number of runs (the paper reports single values, while our standard deviation between runs reaches 0.03 on ForestCover), and the definition of the near-optimal $\psi$. The speed comparison is the one claim that depends on the implementation of the competing methods, and it does not hold against a modern neighbour search.
