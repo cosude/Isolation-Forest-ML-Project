@@ -153,7 +153,7 @@ class Ch4AnomalyScore(NarratedScene):
         self.next_section("scene1_path_length")
         with self.narration(
             "We can measure the number of cuts to isolate a student by "
-            "traversing through the Isolation Tree."
+            "traversing through the Isolation Tree", 10
         ):
             self.play(FadeIn(self.plot), run_time=1.2)
             self.add(self.cell_rect)
@@ -169,7 +169,7 @@ class Ch4AnomalyScore(NarratedScene):
 
         with self.narration(
             "Then, students with the shorter path length h(x) "
-            "is more anomalous."
+            "is more anomalous", 10
         ):
             more = Text("more anomalous", font_size=24, color=ANOMALY_COLOR)
             more.next_to(anom_label, DOWN, buff=0.2)
@@ -187,14 +187,14 @@ class Ch4AnomalyScore(NarratedScene):
         t = self.tree
 
         with self.narration(
-            "However, what makes Isolation Tree so efficient is that..."
+            "However, what makes Isolation Tree so efficient is that", 10
         ):
             old = [m for m in self.mobjects if m is not self._subtitle]
             self.play(FadeOut(*old), FadeIn(t["group"]), run_time=1.5)
 
         with self.narration(
-            "...it does not isolate every single student, "
-            "but only up to a height limit."
+            "it does not isolate every single student, "
+            "but only up to a height limit", 10
         ):
             brace = Brace(VGroup(t["root"], t["leaves"][0]), LEFT, buff=0.15)
             l_label = tex_or_text(r"l = 2", "l = 2", color=YELLOW)
@@ -224,7 +224,7 @@ class Ch4AnomalyScore(NarratedScene):
 
         with self.narration(
             "This means we need to estimate the path length "
-            "of unbuilt subtrees."
+            "of unbuilt subtrees", 10
         ):
             self.play(*[Create(e) for e in gedges],
                       *[Create(g) for g in ghosts],
@@ -233,20 +233,20 @@ class Ch4AnomalyScore(NarratedScene):
 
         # --- c(n) from Preiss ---------------------------------------------
         cn = tex_or_text(
-            r"c(n) = 2\left(\ln(n-1) + \gamma\right) - \frac{2(n-1)}{n}",
-            "c(n) = 2(ln(n − 1) + γ) − 2(n − 1)/n")
+            r"c(Size) = 2\left(\ln(Size-1) + \gamma\right) - \frac{2(Size-1)}{Size}",
+            "c(Size) = 2(ln(Size − 1) + γ) − 2(Size − 1)/Size")
         cn.scale(0.9)
         if cn.width > 6.2:
             cn.scale_to_fit_width(6.2)
         cn.move_to([-3.0, -2.0, 0])
-        legend = Text("n: leaf node size      γ: Euler’s constant",
+        legend = Text("Size: leaf node size      γ: Euler’s constant",
                       font_size=22, color=GREY_B)
         legend.next_to(cn, DOWN, buff=0.25).align_to(cn, LEFT)
         ref = ref_mobject(REF_PREISS)
 
         with self.narration(
             "We can borrow the average path length of a failed search "
-            "in a Binary Search Tree."
+            "in a Binary Search Tree", 10
         ):
             self.play(FadeIn(ref), Write(cn), run_time=2)
             self.play(FadeIn(legend),
@@ -254,13 +254,13 @@ class Ch4AnomalyScore(NarratedScene):
             self.wait(0.5)
 
         # --- l(x) = h(x) + c(n) --------------------------------------------
-        lx = tex_or_text(r"l(x) = h(x) + c(n)", "l(x) = h(x) + c(n)",
+        lx = tex_or_text(r"h(x) + c(Size)", "h(x) + c(Size)",
                          color=YELLOW)
         lx.scale(1.1).move_to([0, -2.1, 0])
         small = VGroup(cn, legend)
 
         with self.narration(
-            "Thus, the estimated path length is l(x) = h(x) + c(n)."
+            "Thus, the estimated path length is h(x) + c(Size)", 10
         ):
             self.play(
                 *[FadeOut(m) for m in (*ghosts, *gedges, *qmarks, ref)],

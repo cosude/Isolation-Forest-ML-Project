@@ -1,0 +1,17 @@
+dataset,d_original,d_noise,d_total,method,runs,n,auc_mean,auc_std,time_mean_s
+mammography,6,0,6,iforest,10,11183,0.8598,0.0084,0.3352
+mammography,6,0,6,iforest_kurtosis,10,11183,0.8576,0.0104,0.3785
+mammography,6,50,56,iforest,10,11183,0.7329,0.0224,0.604
+mammography,6,50,56,iforest_kurtosis,10,11183,0.8444,0.0043,0.4927
+mammography,6,200,206,iforest,10,11183,0.5893,0.0233,0.9494
+mammography,6,200,206,iforest_kurtosis,10,11183,0.8445,0.0091,0.8259
+mammography,6,500,506,iforest,10,11183,0.5607,0.0322,1.1438
+mammography,6,500,506,iforest_kurtosis,10,11183,0.8459,0.0089,1.5206
+satellite,36,0,36,iforest,10,6435,0.708,0.015,0.3796
+satellite,36,0,36,iforest_kurtosis,10,6435,0.7042,0.0221,0.5348
+satellite,36,50,86,iforest,10,6435,0.6738,0.0092,0.6452
+satellite,36,50,86,iforest_kurtosis,10,6435,0.6986,0.0112,0.7766
+satellite,36,200,236,iforest,10,6435,0.6502,0.0154,0.846
+satellite,36,200,236,iforest_kurtosis,10,6435,0.6991,0.0133,1.0711
+satellite,36,500,536,iforest,10,6435,0.5983,0.0299,1.0167
+satellite,36,500,536,iforest_kurtosis,10,6435,0.6976,0.0204,1.8766

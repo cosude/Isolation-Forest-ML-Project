@@ -1,0 +1,116 @@
+% !TEX root = Report.tex
+% ============================================================
+% 2.4 Bonus experiment 2: Empirical evidence for iForest's weaknesses
+% (content only -- the \subsection{Bonus experiments} heading lives in Report.tex)
+% ============================================================
+
+\subsubsection{Empirical Evidence for Isolation Forest's Weaknesses}
+\label{subsubsec:bonus-weaknesses}
+
+To empirically validate the limitations hypothesized in Section~\ref{subsec:evaluations}, we design and execute targeted stress tests in \path{src/experiments/weakness_evidence.py}. Because axis-parallel splitting bias (Limitation~1) is already examined alongside Extended Isolation Forest on the \texttt{two\_blobs} and \texttt{ring} synthetic benchmarks, our experiments here focus specifically on \textbf{Limitation~2} (insensitivity to local anomalies in multi-density data and high-contamination masking) and \textbf{Limitation~3} (high-dimensional noise dilution and the univariate blind spot of Kurtosis feature selection). All randomized configurations use the standard settings from Section~\ref{subsubsec:scope-scale} ($t = 100$, $\psi = 256$, 10 runs with seeds 42--51), and the deterministic LOF baseline uses $k = 10$ neighbors on a single thread.
+
+\paragraph{Experiment A: Multi-Density Local Anomalies and High Contamination (Limitation~2).}
+Following the verification protocol in Section~\ref{subsec:evaluations}, we construct a 2D synthetic dataset comprising a dense isotropic Gaussian cluster $A$ centered at $(0, 0)$ with $\sigma_1 = 0.5$ ($n_A = 500$) and a well-separated sparse Gaussian cluster $B$ with $\sigma_2 = r \cdot \sigma_1$ ($n_B = 500$). Local anomalies are placed around cluster~$A$ at radius $4.0\sigma_1$ (distance $1.5\sigma_1$ outside $A$'s $2.5\sigma_1$ boundary, with small radial jitter $0.25\sigma_1$). We sweep the density ratio $r = \sigma_2 / \sigma_1 \in \{2, 5, 10\}$ and contamination level $\in \{1\%, 10\%, 35\%\}$, evaluating both \textbf{AUC-ROC} and \textbf{Recall@$k$} (where $k$ equals the true number of anomalies).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Limitation~2: iForest ($t=100, \psi=256$, mean $\pm$ std over 10 runs) vs.\ LOF ($k=10$) across density ratios ($\sigma_2 / \sigma_1$) and contamination levels.}
+\label{tab:bonus-lim2-multidensity}
+\begin{tabular}{r r r r c c c c}
+\toprule
+$\sigma_2 / \sigma_1$ & Contam. & $n$ & Anom. & iForest AUC-ROC & LOF AUC-ROC & iForest Recall@$k$ & LOF Recall@$k$ \\
+\midrule
+$2\times$  &  1\% & 1,010 &  10 & $0.986 \pm 0.003$ & 0.993 & $0.460 \pm 0.151$ & 0.400 \\
+$2\times$  & 10\% & 1,111 & 111 & $0.949 \pm 0.007$ & 0.492 & $0.596 \pm 0.044$ & 0.027 \\
+$2\times$  & 35\% & 1,538 & 538 & $0.789 \pm 0.021$ & 0.457 & $0.599 \pm 0.029$ & 0.340 \\
+\midrule
+$5\times$  &  1\% & 1,010 &  10 & $0.948 \pm 0.011$ & 0.993 & $0.000 \pm 0.000$ & 0.400 \\
+$5\times$  & 10\% & 1,111 & 111 & $0.858 \pm 0.020$ & 0.492 & $0.181 \pm 0.054$ & 0.027 \\
+$5\times$  & 35\% & 1,538 & 538 & $0.595 \pm 0.020$ & 0.457 & $0.322 \pm 0.028$ & 0.340 \\
+\midrule
+$10\times$ &  1\% & 1,010 &  10 & $0.903 \pm 0.020$ & 0.993 & $0.000 \pm 0.000$ & 0.400 \\
+$10\times$ & 10\% & 1,111 & 111 & $0.749 \pm 0.026$ & 0.492 & $0.005 \pm 0.010$ & 0.027 \\
+$10\times$ & 35\% & 1,538 & 538 & $0.514 \pm 0.011$ & 0.457 & $0.136 \pm 0.042$ & 0.340 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/weakness_multidensity_scatter.pdf}
+    \caption{Top-10 anomaly flags at $\sigma_2/\sigma_1 = 10$ and 1\% contamination. Because iForest scores globally, all 10 top flags fall on the outskirts of sparse cluster~$B$ (Recall@10 $= 0.00$), whereas LOF detects local anomalies surrounding dense cluster~$A$ (AUC-ROC $= 0.993$, Recall@10 $= 0.40$).}
+    \label{fig:bonus-lim2-scatter}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/weakness_multidensity_heatmap.pdf}
+    \caption{Phase diagram of AUC-ROC (left) and Recall@$k$ (right) across density ratios and contamination levels. Higher density contrast and higher contamination jointly drive iForest toward random performance (AUC-ROC $= 0.514$ at $10\times$, 35\%).}
+    \label{fig:bonus-lim2-heatmap}
+\end{figure}
+
+Table~\ref{tab:bonus-lim2-multidensity} and Figures~\ref{fig:bonus-lim2-scatter}--\ref{fig:bonus-lim2-heatmap} confirm two distinct failure mechanisms:
+\begin{itemize}
+    \item \textbf{Global Path-Length Blindness to Local Density:} At 1\% contamination, increasing the density contrast from $2\times$ to $10\times$ causes iForest's AUC-ROC to drop from $0.986$ to $0.903$, and its \textbf{Recall@10 collapses to $0.000$} at both $5\times$ and $10\times$. As Figure~\ref{fig:bonus-lim2-scatter} illustrates, random global cuts isolate the wide outer tails of sparse cluster~$B$ faster than the local anomalies sitting close to dense cluster~$A$, whereas LOF maintains AUC-ROC $= 0.993$ and Recall@10 $= 0.400$ regardless of $\sigma_2 / \sigma_1$.
+    \item \textbf{High-Contamination Masking:} When contamination rises to 10\% and 35\%, anomalies populate a dense halo around cluster~$A$ and occupy a large share of each $\psi = 256$ sub-sample. Consequently, iForest's AUC-ROC drops sharply across every density ratio---collapsing to near-random performance ($0.514 \pm 0.011$, Recall@$k = 0.136$) at $10\times$ and 35\%. Notably, LOF ($k = 10$) also degrades at 10\%--35\% contamination because once anomalies outnumber $k$ locally, their $k$-nearest neighbors become other anomalies with comparable density.
+\end{itemize}
+
+\paragraph{Experiment B: High-Dimensional Noise Dilution and the Univariate Kurtosis Blind Spot (Limitation~3).}
+We evaluate Limitation~3 in two complementary parts:
+\begin{enumerate}
+    \item \textbf{Benchmark Noise Sweep (Univariate Signal):} We append $d_{\text{noise}} \in \{0, 50, 200, 500\}$ independent uniform $[0, 1]$ noise dimensions (noise seed 12,345) to \texttt{Mammography} ($d_{\text{orig}} = 6$) and \texttt{Satellite} ($d_{\text{orig}} = 36$), comparing vanilla iForest against per-tree Kurtosis-filtered iForest with oracle subspace size $k = d_{\text{orig}}$.
+    \item \textbf{Multivariate Correlated Anomalies (Identical $\mathcal{N}(0, 1)$ Marginals):} We generate $n_{\text{normal}} = 1{,}000$ normal points with $x_1 \sim \mathcal{N}(0, 1)$, $x_2 = -\rho x_1 + \sqrt{1 - \rho^2}\,\varepsilon$ ($\rho = 0.98$, so $x_1 + x_2 \approx 0$) and $n_{\text{anom}} = 50$ anomalies with $x_2 = +\rho x_1 + \sqrt{1 - \rho^2}\,\varepsilon$ (violating $x_1 + x_2 \approx 0$), plus $d_{\text{noise}} \in \{0, 10, 50, 200\}$ i.i.d.\ $\mathcal{N}(0, 1)$ noise features. Crucially, \emph{every} feature---both signal and noise---has exact marginal distribution $\mathcal{N}(0, 1)$ and theoretical excess Kurtosis equal to $0$.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Limitation~3a: AUC-ROC (mean $\pm$ std over 10 runs) on \texttt{Mammography} and \texttt{Satellite} under increasing uniform $[0,1]$ noise dimensions.}
+\label{tab:bonus-lim3-noise}
+\begin{tabular}{l r r r c c}
+\toprule
+Dataset & $d_{\text{orig}}$ & $d_{\text{noise}}$ & $d_{\text{total}}$ & Vanilla iForest & Kurtosis iForest ($k = d_{\text{orig}}$) \\
+\midrule
+Mammography &  6 &   0 &   6 & $0.8598 \pm 0.0084$ & $0.8576 \pm 0.0104$ \\
+Mammography &  6 &  50 &  56 & $0.7329 \pm 0.0224$ & $0.8444 \pm 0.0043$ \\
+Mammography &  6 & 200 & 206 & $0.5893 \pm 0.0233$ & $0.8445 \pm 0.0091$ \\
+Mammography &  6 & 500 & 506 & $0.5607 \pm 0.0322$ & $0.8459 \pm 0.0089$ \\
+\midrule
+Satellite   & 36 &   0 &  36 & $0.7080 \pm 0.0150$ & $0.7042 \pm 0.0221$ \\
+Satellite   & 36 &  50 &  86 & $0.6738 \pm 0.0092$ & $0.6986 \pm 0.0112$ \\
+Satellite   & 36 & 200 & 236 & $0.6502 \pm 0.0154$ & $0.6991 \pm 0.0133$ \\
+Satellite   & 36 & 500 & 536 & $0.5983 \pm 0.0299$ & $0.6976 \pm 0.0204$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Limitation~3b: AUC-ROC (mean $\pm$ std over 10 runs) on multivariate correlated anomalies where all signal and noise marginals follow $\mathcal{N}(0, 1)$.}
+\label{tab:bonus-lim3-corr}
+\begin{tabular}{r r c c c}
+\toprule
+$d_{\text{noise}}$ & $d_{\text{total}}$ & Vanilla iForest & Kurtosis iForest ($k = 2$) & LOF ($k = 10$) \\
+\midrule
+  0 &   2 & $0.7490 \pm 0.0141$ & $0.7556 \pm 0.0180$ & 0.8915 \\
+ 10 &  12 & $0.5000 \pm 0.0197$ & $0.6294 \pm 0.0353$ & 0.6164 \\
+ 50 &  52 & $0.4988 \pm 0.0303$ & $0.5336 \pm 0.0244$ & 0.5482 \\
+200 & 202 & $0.5134 \pm 0.0305$ & $0.5311 \pm 0.0311$ & 0.5013 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/weakness_highdim_correlation.pdf}
+    \caption{Limitation~3: (a) On real benchmarks with heavy-tailed univariate marginals, vanilla iForest degrades severely with added noise whereas Kurtosis filtering recovers accuracy; (b) on multivariate correlated anomalies with identical $\mathcal{N}(0,1)$ marginals, both vanilla iForest and Kurtosis iForest ($k=2$) collapse toward random guessing.}
+    \label{fig:bonus-lim3}
+\end{figure}
+
+Tables~\ref{tab:bonus-lim3-noise}--\ref{tab:bonus-lim3-corr} and Figure~\ref{fig:bonus-lim3} highlight a sharp dichotomy:
+\begin{itemize}
+    \item \textbf{Severe Dilution of Vanilla iForest:} Adding 500 uniform noise attributes reduces vanilla iForest's AUC-ROC by $0.299$ on \texttt{Mammography} ($0.860 \to 0.561$) and by $0.110$ on \texttt{Satellite} ($0.708 \to 0.598$), directly confirming the $1/d$ attribute-dilution bottleneck in Algorithm~2.
+    \item \textbf{Univariate Blind Spot of Kurtosis Selection:} On \texttt{Mammography} and \texttt{Satellite}, Kurtosis selection maintains near-clean AUC ($0.846$ and $0.698$) because their anomalies manifest in heavy-tailed single-feature marginals. By contrast, on the multivariate correlated dataset where every feature has marginal $\mathcal{N}(0, 1)$, even at $d_{\text{noise}} = 0$ axis-parallel iForest lags LOF ($0.749$ vs.\ $0.892$). Once just 10--50 Gaussian noise dimensions are added, vanilla iForest collapses immediately to random guessing ($0.500$), and \textbf{Kurtosis iForest ($k = 2$) also collapses from $0.756$ to $0.534$ ($d_{\text{noise}} = 50$) and $0.531$ ($d_{\text{noise}} = 200$)} because univariate Kurtosis cannot distinguish correlated signal attributes from Gaussian noise.
+\end{itemize}

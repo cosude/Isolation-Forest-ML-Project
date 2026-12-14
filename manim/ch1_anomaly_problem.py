@@ -42,8 +42,8 @@ class Ch1AnomalyProblem(NarratedScene):
         self.table = table
 
         with self.narration(
-            "Imagine you have collected studying hours and exam scores "
-            "of a bunch of students."
+            "Imagine we have collected study hours and exam scores "
+            "of a bunch of students", 10
         ):
             self.play(Create(table), run_time=2)
         
@@ -77,7 +77,7 @@ class Ch1AnomalyProblem(NarratedScene):
 
         # shrink the table into a corner while the axes appear
         with self.narration(
-            "Then we plot each student on a two-dimensional graph..."
+            "Then we plot each student on a two-dimensional graph", 10
         ):
             self.play(
                 Create(axes),
@@ -85,7 +85,7 @@ class Ch1AnomalyProblem(NarratedScene):
             )
 
         with self.narration(
-            "where the x-axis shows studying hours"
+            "where the x-axis shows study hours", 10
         ):
             self.play(FadeIn(x_label), run_time=0.5)
             p = normals[0]
@@ -102,7 +102,7 @@ class Ch1AnomalyProblem(NarratedScene):
             )
 
         with self.narration(
-            "And the y-axis shows score."
+            "and the y-axis shows score", 10
         ):
             self.play(FadeIn(y_label), run_time=0.5)
 
@@ -156,7 +156,7 @@ class Ch1AnomalyProblem(NarratedScene):
 
         with self.narration(
             "We expect students who spend more time studying to score higher, "
-            "and vice versa."
+            "and vice versa", 10
         ):
             self.play(Create(ellipse), run_time=2.5)
 
@@ -171,7 +171,7 @@ class Ch1AnomalyProblem(NarratedScene):
 
         with self.narration(
             "However, there are interesting cases where high-scorers "
-            "study very little..."
+            "study very little", 10
         ):
             self.play(FadeOut(self.ellipse))
             self.play(Create(circle), run_time=1.5)
@@ -186,7 +186,7 @@ class Ch1AnomalyProblem(NarratedScene):
             stroke_width=5)
         self.blob_low = blob
 
-        with self.narration("...and low-scorers study a lot!"):
+        with self.narration("and low-scorers study a lot!", 10):
             self.play(Create(blob), run_time=1.5)
 
     # ------------------------------------------------------------------
@@ -196,7 +196,7 @@ class Ch1AnomalyProblem(NarratedScene):
         self.next_section("scene6_name")
         anomalies = VGroup(*self.high_dots, *self.low_dots)
 
-        with self.narration("These cases are called anomalies, or outliers."):
+        with self.narration("These students are called anomalies, or outliers", 10):
             self.play(
                 FadeOut(self.circle_high), FadeOut(self.blob_low),
                 *[d.animate.set_color(ANOMALY_COLOR).scale(1.4) for d in anomalies],
@@ -207,7 +207,7 @@ class Ch1AnomalyProblem(NarratedScene):
                   for d in anomalies], lag_ratio=0.15))
 
         with self.narration(
-            "And the task of finding them is called anomaly detection."
+            "And the task of finding them is called anomaly detection", 10
         ):
             title = Text("Anomaly detection", weight=BOLD, font_size=48)
             title.to_edge(UP, buff=0.6)
